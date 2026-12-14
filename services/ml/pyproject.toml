@@ -1,0 +1,9 @@
+[project]
+name = "care-sense-ml"
+version = "0.1.0"
+description = "CARE-SENSE AI Isolated Medical Imaging & Recovery ML Service"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+]

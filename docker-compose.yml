@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-caresense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caresense_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-caresense}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-caresense}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-caresense_minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-caresense_minio_secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  api:
+    build:
+      context: ./services/api
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-caresense}:${POSTGRES_PASSWORD:-caresense_dev_pw}@postgres:5432/${POSTGRES_DB:-caresense}
+      REDIS_URL: redis://redis:6379/0
+      SESSION_SECRET_PEPPER: ${SESSION_SECRET_PEPPER:-replace-with-32-plus-char-random-secret}
+      CORS_ORIGINS: '["http://localhost:3000"]'
+      ML_SERVICE_URL: http://ml:8001
+      S3_ENDPOINT_URL: http://minio:9000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./services/worker
+    command: celery -A app.celery_app worker --loglevel=info
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ml:
+    build:
+      context: ./services/ml
+    ports:
+      - "8001:8001"
+
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pg_data:
+  minio_data:

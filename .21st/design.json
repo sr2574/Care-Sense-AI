@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "project": {
+    "name": "care-sense",
+    "productType": null,
+    "stack": [
+      "react",
+      "shadcn",
+      "tailwind-v4",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/index.css",
+      "src/app.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [
+      "src/assets"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {
+      "--color-sidebar-ring": {
+        "value": "var(--sidebar-ring)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-border": {
+        "value": "var(--sidebar-border)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-accent-foreground": {
+        "value": "var(--sidebar-accent-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-accent": {
+        "value": "var(--sidebar-accent)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-primary-foreground": {
+        "value": "var(--sidebar-primary-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-primary": {
+        "value": "var(--sidebar-primary)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar-foreground": {
+        "value": "var(--sidebar-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-sidebar": {
+        "value": "var(--sidebar)",
+        "source": "src/index.css"
+      },
+      "--color-chart-5": {
+        "value": "var(--chart-5)",
+        "source": "src/index.css"
+      },
+      "--color-chart-4": {
+        "value": "var(--chart-4)",
+        "source": "src/index.css"
+      },
+      "--color-chart-3": {
+        "value": "var(--chart-3)",
+        "source": "src/index.css"
+      },
+      "--color-chart-2": {
+        "value": "var(--chart-2)",
+        "source": "src/index.css"
+      },
+      "--color-chart-1": {
+        "value": "var(--chart-1)",
+        "source": "src/index.css"
+      },
+      "--color-ring": {
+        "value": "var(--ring)",
+        "source": "src/index.css"
+      },
+      "--color-input": {
+        "value": "var(--input)",
+        "source": "src/index.css"
+      },
+      "--color-border": {
+        "value": "var(--border)",
+        "source": "src/index.css"
+      },
+      "--color-destructive": {
+        "value": "var(--destructive)",
+        "source": "src/index.css"
+      },
+      "--color-accent-foreground": {
+        "value": "var(--accent-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-accent": {
+        "value": "var(--accent)",
+        "source": "src/index.css"
+      },
+      "--color-muted-foreground": {
+        "value": "var(--muted-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-muted": {
+        "value": "var(--muted)",
+        "source": "src/index.css"
+      },
+      "--color-secondary-foreground": {
+        "value": "var(--secondary-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-secondary": {
+        "value": "var(--secondary)",
+        "source": "src/index.css"
+      },
+      "--color-primary-foreground": {
+        "value": "var(--primary-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-primary": {
+        "value": "var(--primary)",
+        "source": "src/index.css"
+      },
+      "--color-popover-foreground": {
+        "value": "var(--popover-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-popover": {
+        "value": "var(--popover)",
+        "source": "src/index.css"
+      },
+      "--color-card-foreground": {
+        "value": "var(--card-foreground)",
+        "source": "src/index.css"
+      },
+      "--color-card": {
+        "value": "var(--card)",
+        "source": "src/index.css"
+      },
+      "--color-foreground": {
+        "value": "var(--foreground)",
+        "source": "src/index.css"
+      },
+      "--color-background": {
+        "value": "var(--background)",
+        "source": "src/index.css"
+      },
+      "--background": {
+        "value": "oklch(0.145 0 0)",
+        "source": "src/index.css"
+      },
+      "--foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--card-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--popover-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--primary": {
+        "value": "oklch(0.922 0 0)",
+        "source": "src/index.css"
+      },
+      "--primary-foreground": {
+        "value": "oklch(0.205 0 0)",
+        "source": "src/index.css"
+      },
+      "--secondary": {
+        "value": "oklch(0.269 0 0)",
+        "source": "src/index.css"
+      },
+      "--secondary-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--muted": {
+        "value": "oklch(0.269 0 0)",
+        "source": "src/index.css"
+      },
+      "--muted-foreground": {
+        "value": "oklch(0.708 0 0)",
+        "source": "src/index.css"
+      },
+      "--accent": {
+        "value": "oklch(0.269 0 0)",
+        "source": "src/index.css"
+      },
+      "--accent-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--destructive": {
+        "value": "oklch(0.704 0.191 22.216)",
+        "source": "src/index.css"
+      },
+      "--border": {
+        "value": "oklch(1 0 0 / 10%)",
+        "source": "src/index.css"
+      },
+      "--ring": {
+        "value": "oklch(0.556 0 0)",
+        "source": "src/index.css"
+      },
+      "--chart-1": {
+        "value": "oklch(0.87 0 0)",
+        "source": "src/index.css"
+      },
+      "--chart-2": {
+        "value": "oklch(0.556 0 0)",
+        "source": "src/index.css"
+      },
+      "--chart-3": {
+        "value": "oklch(0.439 0 0)",
+        "source": "src/index.css"
+      },
+      "--chart-4": {
+        "value": "oklch(0.371 0 0)",
+        "source": "src/index.css"
+      },
+      "--chart-5": {
+        "value": "oklch(0.269 0 0)",
+        "source": "src/index.css"
+      },
+      "--sidebar-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--sidebar-primary": {
+        "value": "oklch(0.488 0.243 264.376)",
+        "source": "src/index.css"
+      },
+      "--sidebar-primary-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--sidebar-accent": {
+        "value": "oklch(0.269 0 0)",
+        "source": "src/index.css"
+      },
+      "--sidebar-accent-foreground": {
+        "value": "oklch(0.985 0 0)",
+        "source": "src/index.css"
+      },
+      "--sidebar-border": {
+        "value": "oklch(1 0 0 / 10%)",
+        "source": "src/index.css"
+      },
+      "--sidebar-ring": {
+        "value": "oklch(0.556 0 0)",
+        "source": "src/index.css"
+      }
+    },
+    "typography": {
+      "--font-heading": {
+        "value": "var(--font-sans)",
+        "source": "src/index.css"
+      },
+      "--font-sans": {
+        "value": "'Geist Variable', sans-serif",
+        "source": "src/index.css"
+      }
+    },
+    "spacing": {},
+    "radius": {
+      "--radius-sm": {
+        "value": "calc(var(--radius) * 0.6)",
+        "source": "src/index.css"
+      },
+      "--radius-md": {
+        "value": "calc(var(--radius) * 0.8)",
+        "source": "src/index.css"
+      },
+      "--radius-lg": {
+        "value": "var(--radius)",
+        "source": "src/index.css"
+      },
+      "--radius-xl": {
+        "value": "calc(var(--radius) * 1.4)",
+        "source": "src/index.css"
+      },
+      "--radius-2xl": {
+        "value": "calc(var(--radius) * 1.8)",
+        "source": "src/index.css"
+      },
+      "--radius-3xl": {
+        "value": "calc(var(--radius) * 2.2)",
+        "source": "src/index.css"
+      },
+      "--radius-4xl": {
+        "value": "calc(var(--radius) * 2.6)",
+        "source": "src/index.css"
+      },
+      "--radius": {
+        "value": "0.625rem",
+        "source": "src/index.css"
+      }
+    },
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "avatar",
+      "badge",
+      "button",
+      "card",
+      "dialog",
+      "dropdown-menu",
+      "field",
+      "input",
+      "label",
+      "select",
+      "separator",
+      "sheet",
+      "sidebar",
+      "skeleton",
+      "table",
+      "tabs",
+      "tooltip"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    {
+      "date": "2026-12-12",
+      "area": "theme-system-and-landing",
+      "references": [
+        "https://21st.dev/@campsite/components/theme-toggle",
+        "https://21st.dev/community/themes/modern-minimal",
+        "https://21st.dev/community/themes/sage-garden",
+        "https://21st.dev/community/themes/vercel"
+      ],
+      "choice": "Clinical Teal default with live-switchable 21st.dev presets (Modern Minimal, Sage Garden, Vercel) and light/dark/system wireframe ThemeStudio"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "design.colorMode:light-and-dark",
+      "source": "src/index.css, src/app.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/app.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/index.css"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:shadcn",
+      "source": "components.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-12T15:14:55.416Z"
+}

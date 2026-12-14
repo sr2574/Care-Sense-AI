@@ -1,0 +1,40 @@
+name: CARE-SENSE AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npx vitest run
+      - run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy[asyncio] alembic asyncpg aiosqlite pwdlib[argon2] python-multipart email-validator httpx pytest pytest-asyncio ruff
+      - run: ruff check app tests
+      - run: alembic upgrade head
+      - run: pytest -v

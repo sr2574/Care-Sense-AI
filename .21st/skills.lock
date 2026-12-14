@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "name": "21st-design-runtime",
+    "version": "2.0.0",
+    "source": "https://github.com/21st-dev/21st/tree/main/distribution/source"
+  },
+  "installations": [
+    {
+      "name": "21st",
+      "version": "1.0.1",
+      "hash": "32d33741ed80926c97a62e383f9122a371a1731139b68f22d68c8fcca825bbd4",
+      "owner": "21st.dev",
+      "license": "MIT",
+      "source": "https://github.com/21st-dev/21st/tree/main/distribution/source",
+      "scope": "project",
+      "harness": "claude",
+      "path": "C:\\Users\\sudip\\OneDrive\\Desktop\\Care Sense\\.claude\\skills\\21st\\SKILL.md",
+      "bundledScripts": [],
+      "capabilities": [],
+      "external": false,
+      "trust": "first-party",
+      "installedAt": "2026-12-12T15:12:09.979Z"
+    },
+    {
+      "name": "21st",
+      "version": "1.0.1",
+      "hash": "32d33741ed80926c97a62e383f9122a371a1731139b68f22d68c8fcca825bbd4",
+      "owner": "21st.dev",
+      "license": "MIT",
+      "source": "https://github.com/21st-dev/21st/tree/main/distribution/source",
+      "scope": "project",
+      "harness": "cursor",
+      "path": "C:\\Users\\sudip\\OneDrive\\Desktop\\Care Sense\\.cursor\\skills\\21st\\SKILL.md",
+      "bundledScripts": [],
+      "capabilities": [],
+      "external": false,
+      "trust": "first-party",
+      "installedAt": "2026-12-12T15:12:09.983Z"
+    },
+    {
+      "name": "21st",
+      "version": "1.0.1",
+      "hash": "32d33741ed80926c97a62e383f9122a371a1731139b68f22d68c8fcca825bbd4",
+      "owner": "21st.dev",
+      "license": "MIT",
+      "source": "https://github.com/21st-dev/21st/tree/main/distribution/source",
+      "scope": "project",
+      "harness": "codex",
+      "path": "C:\\Users\\sudip\\OneDrive\\Desktop\\Care Sense\\.codex\\skills\\21st\\SKILL.md",
+      "bundledScripts": [],
+      "capabilities": [],
+      "external": false,
+      "trust": "first-party",
+      "installedAt": "2026-12-12T15:12:09.985Z"
+    }
+  ]
+}

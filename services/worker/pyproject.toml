@@ -1,0 +1,9 @@
+[project]
+name = "care-sense-worker"
+version = "0.1.0"
+description = "CARE-SENSE AI Background Automation Worker"
+requires-python = ">=3.12"
+dependencies = [
+    "celery[redis]>=5.4.0",
+    "pydantic-settings>=2.6.0",
+]
