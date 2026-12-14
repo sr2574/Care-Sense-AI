@@ -12,7 +12,7 @@ RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home 
 COPY pyproject.toml main.py ./
 COPY adapters ./adapters
 
-RUN pip install --upgrade pip && pip install . && chown -R appuser:appgroup /app
+RUN pip install --upgrade pip && pip install ".[pytorch]" && chown -R appuser:appgroup /app
 
 USER appuser
 

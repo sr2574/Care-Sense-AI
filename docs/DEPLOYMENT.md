@@ -26,4 +26,4 @@ Set these in your Vercel project (**do not** manually set `API_URL` or `ML_SERVI
 - `DATABASE_URL` (PostgreSQL connection string, e.g. Neon/Supabase/Vercel Postgres; without it, `services/api` falls back to ephemeral `/tmp/care_sense_dev.db` SQLite for demo evaluation)
 - `COOKIE_SECURE=true`
 
-> **Note:** On Vercel, `web` runs a clean `npm install --include=optional` without the Windows-generated `package-lock.json` so Linux native bindings (`lightningcss-linux-x64-gnu`, `@tailwindcss/oxide-linux-x64-gnu`) are installed properly during builds.
+> **Note:** On Vercel, `web` runs a clean `npm install --include=optional` without the Windows-generated `package-lock.json` so Linux native bindings (`lightningcss-linux-x64-gnu`, `@tailwindcss/oxide-linux-x64-gnu`) are installed properly during builds. In `services/ml`, `torch`/`torchvision`/`numpy` are declared under the optional `pytorch` extra so the Vercel Python Lambda stays well under Vercel's 500 MB function size limit (`services/ml` reports `blocked_missing_artifact` on `/health` until an external PyTorch/ONNX inference host or `.[pytorch]` container is attached).

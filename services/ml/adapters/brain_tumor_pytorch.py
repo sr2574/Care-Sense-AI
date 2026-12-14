@@ -8,11 +8,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-import torch
-import torch.nn as nn
 from PIL import Image, UnidentifiedImageError
-from torchvision import models, transforms
+
+try:
+    import numpy as np
+    import torch
+    import torch.nn as nn
+    from torchvision import models, transforms
+
+    TORCH_AVAILABLE = True
+    NORM = transforms.Normalize([0.485, 0.485, 0.485], [0.229, 0.229, 0.229])
+except ImportError:  # pragma: no cover - slim serverless runtime without PyTorch
+    np = None  # type: ignore[assignment]
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    models = None  # type: ignore[assignment]
+    transforms = None  # type: ignore[assignment]
+    TORCH_AVAILABLE = False
+    NORM = None
 
 from adapters.base import AdapterHealth, ModelVersionConfig
 
@@ -23,57 +36,64 @@ TYPE_TEXT = {
     "no_tumor": "NO TUMOR DETECTED",
     "pituitary": "PITUITARY TUMOR",
 }
-NORM = transforms.Normalize([0.485, 0.485, 0.485], [0.229, 0.229, 0.229])
 UNET_SIZE = 192
 DEFAULT_THRESHOLD = 0.35
 
 
-class DoubleConv(nn.Module):
-    def __init__(self, in_ch: int, out_ch: int) -> None:
-        super().__init__()
-        self.block = nn.Sequential(
-            nn.Conv2d(in_ch, out_ch, 3, padding=1, bias=False),
-            nn.BatchNorm2d(out_ch),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(out_ch, out_ch, 3, padding=1, bias=False),
-            nn.BatchNorm2d(out_ch),
-            nn.ReLU(inplace=True),
-        )
+if TORCH_AVAILABLE:
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.block(x)
+    class DoubleConv(nn.Module):
+        def __init__(self, in_ch: int, out_ch: int) -> None:
+            super().__init__()
+            self.block = nn.Sequential(
+                nn.Conv2d(in_ch, out_ch, 3, padding=1, bias=False),
+                nn.BatchNorm2d(out_ch),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(out_ch, out_ch, 3, padding=1, bias=False),
+                nn.BatchNorm2d(out_ch),
+                nn.ReLU(inplace=True),
+            )
 
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return self.block(x)
 
-class UNet(nn.Module):
-    def __init__(self, in_ch: int = 1, out_ch: int = 1, base: int = 24) -> None:
-        super().__init__()
-        self.enc1 = DoubleConv(in_ch, base)
-        self.enc2 = DoubleConv(base, base * 2)
-        self.enc3 = DoubleConv(base * 2, base * 4)
-        self.enc4 = DoubleConv(base * 4, base * 8)
-        self.pool = nn.MaxPool2d(2)
-        self.bottleneck = DoubleConv(base * 8, base * 16)
-        self.up4 = nn.ConvTranspose2d(base * 16, base * 8, 2, stride=2)
-        self.dec4 = DoubleConv(base * 16, base * 8)
-        self.up3 = nn.ConvTranspose2d(base * 8, base * 4, 2, stride=2)
-        self.dec3 = DoubleConv(base * 8, base * 4)
-        self.up2 = nn.ConvTranspose2d(base * 4, base * 2, 2, stride=2)
-        self.dec2 = DoubleConv(base * 4, base * 2)
-        self.up1 = nn.ConvTranspose2d(base * 2, base, 2, stride=2)
-        self.dec1 = DoubleConv(base * 2, base)
-        self.head = nn.Conv2d(base, out_ch, 1)
+    class UNet(nn.Module):
+        def __init__(self, in_ch: int = 1, out_ch: int = 1, base: int = 24) -> None:
+            super().__init__()
+            self.enc1 = DoubleConv(in_ch, base)
+            self.enc2 = DoubleConv(base, base * 2)
+            self.enc3 = DoubleConv(base * 2, base * 4)
+            self.enc4 = DoubleConv(base * 4, base * 8)
+            self.pool = nn.MaxPool2d(2)
+            self.bottleneck = DoubleConv(base * 8, base * 16)
+            self.up4 = nn.ConvTranspose2d(base * 16, base * 8, 2, stride=2)
+            self.dec4 = DoubleConv(base * 16, base * 8)
+            self.up3 = nn.ConvTranspose2d(base * 8, base * 4, 2, stride=2)
+            self.dec3 = DoubleConv(base * 8, base * 4)
+            self.up2 = nn.ConvTranspose2d(base * 4, base * 2, 2, stride=2)
+            self.dec2 = DoubleConv(base * 4, base * 2)
+            self.up1 = nn.ConvTranspose2d(base * 2, base, 2, stride=2)
+            self.dec1 = DoubleConv(base * 2, base)
+            self.head = nn.Conv2d(base, out_ch, 1)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        e1 = self.enc1(x)
-        e2 = self.enc2(self.pool(e1))
-        e3 = self.enc3(self.pool(e2))
-        e4 = self.enc4(self.pool(e3))
-        b = self.bottleneck(self.pool(e4))
-        d4 = self.dec4(torch.cat([self.up4(b), e4], 1))
-        d3 = self.dec3(torch.cat([self.up3(d4), e3], 1))
-        d2 = self.dec2(torch.cat([self.up2(d3), e2], 1))
-        d1 = self.dec1(torch.cat([self.up1(d2), e1], 1))
-        return self.head(d1)
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            e1 = self.enc1(x)
+            e2 = self.enc2(self.pool(e1))
+            e3 = self.enc3(self.pool(e2))
+            e4 = self.enc4(self.pool(e3))
+            b = self.bottleneck(self.pool(e4))
+            d4 = self.dec4(torch.cat([self.up4(b), e4], 1))
+            d3 = self.dec3(torch.cat([self.up3(d4), e3], 1))
+            d2 = self.dec2(torch.cat([self.up2(d3), e2], 1))
+            d1 = self.dec1(torch.cat([self.up1(d2), e1], 1))
+            return self.head(d1)
+else:
+
+    class DoubleConv:  # type: ignore[no-redef]
+        pass
+
+    class UNet:  # type: ignore[no-redef]
+        pass
 
 
 def sha256_file(path: Path) -> str:
@@ -99,11 +119,15 @@ def render_red_heat_overlay(gray_img: Image.Image, mask: np.ndarray) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _no_grad(fn: Any) -> Any:
+    return torch.no_grad()(fn) if TORCH_AVAILABLE else fn
+
+
 @dataclass
 class LoadedArtifacts:
-    classifier: nn.Module
+    classifier: Any
     class_names: list[str]
-    unet: nn.Module | None
+    unet: Any | None
     threshold: float
     classifier_sha256: str
     unet_sha256: str | None
@@ -116,12 +140,20 @@ class BrainTumorPyTorchAdapter:
 
     def __init__(self, artifacts_dir: Path) -> None:
         self.artifacts_dir = artifacts_dir
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if TORCH_AVAILABLE else None
         self.config: ModelVersionConfig | None = None
         self.loaded: LoadedArtifacts | None = None
-        self.load_error: str | None = None
+        self.load_error: str | None = (
+            None
+            if TORCH_AVAILABLE
+            else "PyTorch runtime is not installed in this slim serverless deployment."
+        )
 
     def try_load_default(self) -> None:
+        if not TORCH_AVAILABLE:
+            self.loaded = None
+            self.load_error = "PyTorch runtime is not installed in this slim serverless deployment."
+            return
         classifier_path = self.artifacts_dir / "tumor_classifier.pt"
         unet_path = self.artifacts_dir / "tumor_segmentation_unet.pt"
         threshold_path = self.artifacts_dir / "threshold.json"
@@ -163,6 +195,8 @@ class BrainTumorPyTorchAdapter:
         unet_path: Path | None = None,
         threshold: float = DEFAULT_THRESHOLD,
     ) -> None:
+        if not TORCH_AVAILABLE:
+            raise RuntimeError("PyTorch runtime is not installed in this slim serverless deployment.")
         if not artifact_path.exists():
             raise FileNotFoundError(f"Classifier artifact missing: {artifact_path}")
 
@@ -236,8 +270,8 @@ class BrainTumorPyTorchAdapter:
                 tensors.append(transforms.Compose(layers)(aug).unsqueeze(0).to(self.device))
         return tensors
 
-    @torch.no_grad()
-    def predict(self, tensor: list[torch.Tensor]) -> np.ndarray:
+    @_no_grad
+    def predict(self, tensor: list[Any]) -> np.ndarray:
         if self.loaded is None:
             raise RuntimeError("Model artifacts are not loaded.")
         probs = []
@@ -246,7 +280,7 @@ class BrainTumorPyTorchAdapter:
             probs.append(torch.softmax(logits.float(), dim=1).cpu().numpy()[0])
         return np.mean(probs, axis=0)
 
-    @torch.no_grad()
+    @_no_grad
     def segment(self, gray_img: Image.Image) -> tuple[np.ndarray, float, int]:
         if self.loaded is None or self.loaded.unet is None:
             empty = np.zeros((gray_img.height, gray_img.width), dtype=bool)
