@@ -45,7 +45,9 @@ class Settings(BaseSettings):
     login_rate_limit_window_seconds: int = 900
     account_lockout_minutes: int = 15
 
-    ml_service_url: str = "http://localhost:8001"
+    ml_service_url: str = "http://127.0.0.1:8001"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
     s3_endpoint_url: str = "http://localhost:9000"
     s3_bucket_name: str = "caresense-private-medical"
 

@@ -1,0 +1,60 @@
+{
+  "threshold": 0.35,
+  "n_calib_cases": 50,
+  "per_threshold": [
+    {
+      "threshold": 0.3,
+      "mean_dice": 0.4646,
+      "median_dice": 0.5295,
+      "mean_abs_vol_err_cm3": 17.4
+    },
+    {
+      "threshold": 0.35,
+      "mean_dice": 0.4648,
+      "median_dice": 0.5271,
+      "mean_abs_vol_err_cm3": 17.35
+    },
+    {
+      "threshold": 0.4,
+      "mean_dice": 0.4646,
+      "median_dice": 0.5235,
+      "mean_abs_vol_err_cm3": 17.3
+    },
+    {
+      "threshold": 0.45,
+      "mean_dice": 0.4645,
+      "median_dice": 0.5205,
+      "mean_abs_vol_err_cm3": 17.31
+    },
+    {
+      "threshold": 0.5,
+      "mean_dice": 0.4642,
+      "median_dice": 0.5218,
+      "mean_abs_vol_err_cm3": 17.33
+    },
+    {
+      "threshold": 0.55,
+      "mean_dice": 0.4637,
+      "median_dice": 0.523,
+      "mean_abs_vol_err_cm3": 17.37
+    },
+    {
+      "threshold": 0.6,
+      "mean_dice": 0.4631,
+      "median_dice": 0.5221,
+      "mean_abs_vol_err_cm3": 17.43
+    },
+    {
+      "threshold": 0.65,
+      "mean_dice": 0.462,
+      "median_dice": 0.5206,
+      "mean_abs_vol_err_cm3": 17.5
+    },
+    {
+      "threshold": 0.7,
+      "mean_dice": 0.4609,
+      "median_dice": 0.5194,
+      "mean_abs_vol_err_cm3": 17.61
+    }
+  ]
+}

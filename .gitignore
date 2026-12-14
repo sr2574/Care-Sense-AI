@@ -30,6 +30,7 @@ dist-ssr
 .venv/
 *.db
 .private_storage/
+services/ml/artifacts/*.pt
 __pycache__/
 .pytest_cache/
 .ruff_cache/

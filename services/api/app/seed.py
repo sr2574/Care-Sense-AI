@@ -205,10 +205,10 @@ async def seed_foundation(db: AsyncSession, demo_password: str | None = None) ->
         reg = ModelRegistry(
             slug="brain-tumour-mri-classifier",
             display_name="Brain Tumour MRI Classifier Adapter",
-            clinical_task="2D Brain MRI classification (awaiting verified model weights)",
-            framework="Pluggable (.h5 / .keras / .pt / .onnx)",
-            provenance="Requires verified user-supplied weights & preprocessing notebook",
-            limitations="Not clinically validated; awaiting model artifact & checksum verification.",
+            clinical_task="2D Brain MRI 4-class classification + U-Net lesion segmentation",
+            framework="PyTorch (EfficientNet-B3 + 2D U-Net)",
+            provenance="Trained BraTS/BRISC 4-class classifier + 2D U-Net segmentation weights",
+            limitations="Not clinically validated; preliminary decision-support requiring clinician review.",
         )
         db.add(reg)
         await db.flush()
@@ -224,6 +224,71 @@ async def seed_foundation(db: AsyncSession, demo_password: str | None = None) ->
                 status="blocked_missing_artifact",
             )
         )
+
+    import hashlib
+    import json
+    from pathlib import Path
+
+    artifacts_dir = Path(__file__).resolve().parents[2] / "ml" / "artifacts"
+    clf_path = artifacts_dir / "tumor_classifier.pt"
+    manifest_path = artifacts_dir / "manifest.json"
+    trained_sha: str | None = os.getenv("TRAINED_CLASSIFIER_SHA256") or None
+    if trained_sha is None and manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            trained_sha = manifest.get("tumor_classifier_sha256")
+        except (OSError, ValueError):
+            trained_sha = None
+    if trained_sha is None and clf_path.exists():
+        h = hashlib.sha256()
+        with clf_path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+        trained_sha = h.hexdigest()
+
+    if trained_sha:
+        reg.clinical_task = "2D Brain MRI 4-class classification + U-Net lesion segmentation"
+        reg.framework = "PyTorch (EfficientNet-B3 + 2D U-Net)"
+        reg.provenance = "Trained BraTS/BRISC 4-class classifier + 2D U-Net segmentation weights"
+        reg.limitations = (
+            "Not clinically validated; preliminary AI decision-support requiring clinician review."
+        )
+        active_ver = (
+            await db.execute(
+                select(ModelVersion).where(
+                    ModelVersion.model_id == reg.id,
+                    ModelVersion.version == "1.0.0-efficientnet-b3-unet",
+                )
+            )
+        ).scalar_one_or_none()
+        if active_ver is None:
+            db.add(
+                ModelVersion(
+                    model_id=reg.id,
+                    version="1.0.0-efficientnet-b3-unet",
+                    artifact_format="pytorch",
+                    input_width=224,
+                    input_height=224,
+                    class_mapping={
+                        "0": "glioma",
+                        "1": "meningioma",
+                        "2": "no_tumor",
+                        "3": "pituitary",
+                    },
+                    preprocessing_config={
+                        "classifier": "EfficientNet-B3 4-view TTA (224/256 grayscale->RGB)",
+                        "segmentation": "2D U-Net base=24 (192x192, threshold=0.35)",
+                    },
+                    evaluation_metadata={
+                        "classifier_test_accuracy": 0.9427,
+                        "segmentation_3d_mean_dice": 0.488,
+                        "source": "Google Drive trained BrainTumorAI weights",
+                    },
+                    sha256_checksum=trained_sha,
+                    supports_gradcam=True,
+                    status="active",
+                )
+            )
 
     # Phase 5 & 6 Clinician-Approved Rules, Recovery Programme, Check-Ins & Care Plan
     existing_rule = (

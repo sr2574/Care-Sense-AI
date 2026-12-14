@@ -1,0 +1,12 @@
+﻿{
+    "segmentation_threshold":  0.35,
+    "tumor_segmentation_unet_sha256":  "de3e53609413073a4342ba0ed5efab8e2b46f0e9ccfff1250a304a3c27a38af1",
+    "source_folder":  "https://drive.google.com/drive/folders/1eHf_Fv969QQGEIKkEu24hdeXDXvkRq-E",
+    "tumor_classifier_sha256":  "6daae9a0689d408051d4b04e592c8abb0f73de0a1f21449ce09c5c3961d2c4f0",
+    "class_names":  [
+                        "glioma",
+                        "meningioma",
+                        "no_tumor",
+                        "pituitary"
+                    ]
+}

@@ -4,12 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "care-sense-ml"
-version = "0.1.0"
+version = "0.2.0"
 description = "CARE-SENSE AI Isolated Medical Imaging & Recovery ML Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pillow>=11.0.0",
+    "numpy>=2.0.0",
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
 ]
 
 [project.optional-dependencies]
@@ -23,3 +28,6 @@ py-modules = ["main"]
 
 [tool.setuptools.packages.find]
 include = ["adapters*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

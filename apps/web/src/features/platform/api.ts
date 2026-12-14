@@ -27,6 +27,48 @@ export interface ModelRegistryItem {
   versions: ModelVersionItem[];
 }
 
+export interface AiEvaluationSummary {
+  provider: string;
+  model_used: string;
+  confidence_level: string;
+  summary: string;
+  classification_assessment: string;
+  imaging_observations: string;
+  recommended_next_steps: string[];
+  disclaimer: string;
+  fallback_reason?: string;
+}
+
+export interface InferencePredictionItem {
+  id: string;
+  predicted_class: string | null;
+  probabilities: {
+    scores?: Record<string, number>;
+    display_label?: string;
+    confidence?: number;
+    tumor_detected?: boolean;
+    mask_positive?: boolean;
+    conflict_detected?: boolean;
+    tumor_area_px?: number;
+    estimated_volume_cm3?: number;
+    segmentation_threshold?: number;
+    overlay_available?: boolean;
+    model_metadata?: Record<string, unknown>;
+    ai_evaluation?: AiEvaluationSummary;
+  };
+  uncertainty_note: string;
+  disclaimer_text: string;
+  created_at?: string;
+}
+
+export interface PredictionReviewItem {
+  id: string;
+  decision: "approved" | "disagreed" | "needs_further_study";
+  review_notes: string;
+  released_to_patient: boolean;
+  reviewed_at: string;
+}
+
 export interface ImagingStudyItem {
   id: string;
   patient_id: string;
@@ -45,9 +87,13 @@ export interface ImagingStudyItem {
   }[];
   inference_jobs: {
     id: string;
+    model_version_id?: string;
     status: string;
     error_message: string | null;
     created_at: string;
+    completed_at?: string | null;
+    prediction?: InferencePredictionItem | null;
+    review?: PredictionReviewItem | null;
   }[];
   created_at: string;
 }
@@ -228,6 +274,8 @@ export const platformApi = {
   },
   getProtectedImageUrl: (fileId: string, signal?: AbortSignal) =>
     apiFetchBlobUrl(`/imaging/files/${fileId}/content`, "doctor", signal),
+  getInferenceOverlayUrl: (jobId: string, signal?: AbortSignal) =>
+    apiFetchBlobUrl(`/imaging/jobs/${jobId}/overlay`, "doctor", signal),
   listReleasedImaging: (
     patientId: string,
     role: "doctor" | "patient" = "patient",
@@ -238,8 +286,29 @@ export const platformApi = {
       { role, signal }
     ),
   runInference: (body: { study_id: string; file_id: string; model_version_id: string }) =>
-    apiRequest<{ id: string; status: string; error_message?: string }>(
+    apiRequest<{
+      id: string;
+      status: string;
+      error_message?: string;
+      prediction?: InferencePredictionItem;
+    }>(
       "/inference/jobs",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+        role: "doctor",
+      }
+    ),
+  reviewPrediction: (
+    predictionId: string,
+    body: {
+      decision: "approved" | "disagreed" | "needs_further_study";
+      review_notes: string;
+      released_to_patient: boolean;
+    }
+  ) =>
+    apiRequest<{ review_id: string; decision: string; released_to_patient: boolean }>(
+      `/inference/predictions/${predictionId}/review`,
       {
         method: "POST",
         body: JSON.stringify(body),

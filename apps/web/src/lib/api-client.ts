@@ -38,7 +38,10 @@ export function getApiBaseUrl(): string {
   // Server-side Vercel Functions / RSC: prefer runtime service binding API_URL.
   if (typeof window === "undefined") {
     if (process.env.API_URL) {
-      return new URL("api/v1", process.env.API_URL).toString().replace(/\/$/, "");
+      const base = process.env.API_URL.endsWith("/")
+        ? process.env.API_URL
+        : `${process.env.API_URL}/`;
+      return new URL("api/v1", base).toString().replace(/\/$/, "");
     }
     return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
   }

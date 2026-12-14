@@ -1,48 +1,29 @@
-# CARE-SENSE AI — Production Deployment Guide
+# CARE-SENSE AI — Vercel Services Deployment Guide
 
-CARE-SENSE AI consists of a Next.js frontend (`apps/web`) and three Python backend services (`services/api`, `services/ml`, `services/worker`) backed by PostgreSQL, Redis, and S3-compatible object storage (MinIO).
+CARE-SENSE AI deploys as a single **Vercel Services** project defined in [vercel.json](../vercel.json):
 
----
+| Service | Root | Runtime / Framework | Visibility | Bindings |
+| --- | --- | --- | --- | --- |
+| `web` | `apps/web` | Next.js (`16.5.1`) | Public (`/(.*)`) | `API_URL` → `api` |
+| `api` | `services/api` | FastAPI (`app/main.py`) | Public (`/api`, `/api/(.*)`) | `ML_SERVICE_URL` → `ml` |
+| `ml` | `services/ml` | FastAPI (`main.py`) | Internal only | — |
+| `worker` | `services/worker` | Python (`main.py`) | Internal only | `API_URL` → `api` |
 
-## Option 1: Full-Stack Deployment via Docker Compose (Single VM / Cloud Host)
+## Local Development (`vercel dev`)
 
-All services include multi-stage / slim non-root Dockerfiles and health checks.
+Run all services together locally with injected service bindings:
 
-1. Copy the environment template and set real production secrets:
-   ```bash
-   cp .env.example .env
-   ```
-   Update `.env`:
-   - `ENVIRONMENT=production`
-   - `SESSION_SECRET_PEPPER` (at least 32 random characters)
-   - `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
-   - `CORS_ORIGINS=["https://your-domain.com"]`
-   - `COOKIE_SECURE=true`
+```bash
+vercel dev
+```
 
-2. Build and start the stack:
-   ```bash
-   docker compose up --build -d
-   ```
+## Production Environment Variables (Vercel Project Settings)
 
-3. Seed demo data (optional, for evaluation environments):
-   ```bash
-   docker compose exec api python -m app.seed
-   ```
+Set these in your Vercel project (**do not** manually set `API_URL` or `ML_SERVICE_URL` — Vercel injects them from `bindings`):
 
----
+- `ENVIRONMENT=production`
+- `SESSION_SECRET_PEPPER` (at least 32 random characters)
+- `DATABASE_URL` (PostgreSQL connection string, e.g. Neon/Supabase/Vercel Postgres; without it, `services/api` falls back to ephemeral `/tmp/care_sense_dev.db` SQLite for demo evaluation)
+- `COOKIE_SECURE=true`
 
-## Option 2: Vercel (`apps/web`) + Managed Backend (`services/api`, `services/ml`, `services/worker`)
-
-### 1. Deploy Backend Services (`api`, `ml`, `worker`)
-Deploy `services/api`, `services/ml`, and `services/worker` on any Docker-compatible host (Render, Railway, Fly.io, AWS ECS, or a VPS) using their respective `Dockerfile`s:
-- **`services/api/Dockerfile`**: Automatically runs `alembic upgrade head` on startup and binds `0.0.0.0:$PORT` (default `8000`).
-- **`services/ml/Dockerfile`**: Serves `/health` on `0.0.0.0:$PORT` (default `8001`).
-- **`services/worker/Dockerfile`**: Runs the Celery worker connected to `REDIS_URL`.
-
-### 2. Deploy Frontend on Vercel (`apps/web`)
-1. Import the repository in Vercel.
-2. Under **Root Directory**, select **`apps/web`** (this uses `apps/web/vercel.json` with the native Next.js preset, App Router SSR, and `next-intl` middleware).
-3. Add Environment Variables in Vercel:
-   - `API_URL` = `https://your-api-domain.com` (recommended — enables same-origin `/api/*` proxy rewrites in `next.config.ts`)
-   - or `NEXT_PUBLIC_API_URL` = `https://your-api-domain.com/api/v1` (ensure `CORS_ORIGINS` on the API includes your Vercel domain).
-4. Click **Deploy**.
+> **Note:** On Vercel, `web` runs a clean `npm install --include=optional` without the Windows-generated `package-lock.json` so Linux native bindings (`lightningcss-linux-x64-gnu`, `@tailwindcss/oxide-linux-x64-gnu`) are installed properly during builds.

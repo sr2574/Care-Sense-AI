@@ -1,5 +1,7 @@
+import asyncio
 import hashlib
 import io
+import json
 import os
 import tempfile
 import uuid
@@ -31,6 +33,7 @@ from app.models.care_platform import (
 )
 from app.models.foundation import AccessLog, User
 from app.models.hms import Doctor, Patient
+from app.modules.mri_ai_evaluator import evaluate_mri_with_gemini
 
 router = APIRouter(tags=["Brain Tumour AI Lab"])
 
@@ -113,6 +116,42 @@ def _validate_medical_image(raw_bytes: bytes) -> tuple[str, int, int]:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"code": "CORRUPT_IMAGE", "message": "Failed image safety/integrity check."},
         ) from exc
+
+
+async def _run_local_ml_fallback(image_path: Path) -> dict[str, object] | None:
+    """Fallback for local single-API runs when services/ml HTTP server on 8001 is not started."""
+    ml_dir = Path(__file__).resolve().parents[3] / "ml"
+    py_win = ml_dir / ".venv" / "Scripts" / "python.exe"
+    py_nix = ml_dir / ".venv" / "bin" / "python"
+    py_exe = py_win if py_win.exists() else py_nix
+    weights = ml_dir / "artifacts" / "tumor_classifier.pt"
+    if not py_exe.exists() or not weights.exists():
+        return None
+
+    script = (
+        "import json, pathlib, sys; "
+        "from adapters.brain_tumor_pytorch import BrainTumorPyTorchAdapter; "
+        "a = BrainTumorPyTorchAdapter(pathlib.Path(sys.argv[1])); "
+        "a.try_load_default(); "
+        "print(json.dumps(a.analyze_image(pathlib.Path(sys.argv[2]).read_bytes())))"
+    )
+    proc = await asyncio.create_subprocess_exec(
+        str(py_exe),
+        "-c",
+        script,
+        str(ml_dir / "artifacts"),
+        str(image_path),
+        cwd=str(ml_dir),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, _stderr = await asyncio.wait_for(proc.communicate(), timeout=60.0)
+    if proc.returncode != 0 or not stdout:
+        return None
+    try:
+        return json.loads(stdout.decode("utf-8"))
+    except ValueError:
+        return None
 
 
 @router.get("/models/runtime-health")
@@ -237,6 +276,31 @@ async def list_imaging_studies(
         if study_ids
         else []
     )
+    job_ids = [j.id for j in jobs]
+    predictions = (
+        (await db.execute(select(ModelPrediction).where(ModelPrediction.job_id.in_(job_ids)))).scalars().all()
+        if job_ids
+        else []
+    )
+    pred_by_job = {p.job_id: p for p in predictions}
+    pred_ids = [p.id for p in predictions]
+    reviews = (
+        (
+            await db.execute(
+                select(PredictionReview)
+                .where(PredictionReview.prediction_id.in_(pred_ids))
+                .order_by(desc(PredictionReview.reviewed_at))
+            )
+        )
+        .scalars()
+        .all()
+        if pred_ids
+        else []
+    )
+    latest_review_by_pred: dict[str, PredictionReview] = {}
+    for rev in reviews:
+        latest_review_by_pred.setdefault(rev.prediction_id, rev)
+
     files_by_study: dict[str, list[dict[str, object]]] = {}
     for f in files:
         files_by_study.setdefault(f.study_id, []).append(
@@ -251,12 +315,39 @@ async def list_imaging_studies(
         )
     jobs_by_study: dict[str, list[dict[str, object]]] = {}
     for j in jobs:
+        pred = pred_by_job.get(j.id)
+        rev = latest_review_by_pred.get(pred.id) if pred else None
         jobs_by_study.setdefault(j.study_id, []).append(
             {
                 "id": j.id,
+                "model_version_id": j.model_version_id,
                 "status": j.status,
                 "error_message": j.error_message,
                 "created_at": j.created_at.isoformat(),
+                "completed_at": j.completed_at.isoformat() if j.completed_at else None,
+                "prediction": (
+                    {
+                        "id": pred.id,
+                        "predicted_class": pred.predicted_class,
+                        "probabilities": pred.probabilities,
+                        "uncertainty_note": pred.uncertainty_note,
+                        "disclaimer_text": pred.disclaimer_text,
+                        "created_at": pred.created_at.isoformat(),
+                    }
+                    if pred
+                    else None
+                ),
+                "review": (
+                    {
+                        "id": rev.id,
+                        "decision": rev.decision,
+                        "review_notes": rev.review_notes,
+                        "released_to_patient": rev.released_to_patient,
+                        "reviewed_at": rev.reviewed_at.isoformat(),
+                    }
+                    if rev
+                    else None
+                ),
             }
         )
 
@@ -435,17 +526,181 @@ async def create_inference_job(
             "disclaimer": PRELIMINARY_DISCLAIMER,
         }
 
+    img_file = (
+        await db.execute(
+            select(ImagingFile).where(ImagingFile.id == payload.file_id, ImagingFile.study_id == study.id)
+        )
+    ).scalar_one_or_none()
+    if img_file is None:
+        raise HTTPException(status_code=404, detail={"code": "FILE_NOT_FOUND", "message": "Imaging file not found."})
+
+    img_path = PRIVATE_STORAGE_DIR / img_file.storage_key
+    if not img_path.exists():
+        raise HTTPException(
+            status_code=404, detail={"code": "STORAGE_MISSING", "message": "Stored MRI slice file is missing."}
+        )
+    img_bytes = img_path.read_bytes()
+
     job = InferenceJob(
         study_id=study.id,
-        file_id=payload.file_id,
+        file_id=img_file.id,
         model_version_id=mv.id,
         requested_by=user.id,
-        status="awaiting_review",
-        completed_at=datetime.now(UTC),
+        status="running",
     )
     db.add(job)
+    await db.flush()
+
+    base_url = os.getenv("ML_SERVICE_URL") or get_settings().ml_service_url
+    predict_url = urljoin(base_url.rstrip("/") + "/", "predict")
+    ext = "png" if img_file.mime_type == "image/png" else "jpg"
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            ml_resp = await client.post(
+                predict_url,
+                files={"file": (f"mri_slice.{ext}", img_bytes, img_file.mime_type)},
+            )
+    except httpx.HTTPError as exc:
+        ml_data_local = await _run_local_ml_fallback(img_path)
+        if ml_data_local is None:
+            job.status = "failed"
+            job.error_message = (
+                f"ML inference service unreachable ({type(exc).__name__}). Ensure services/ml is running."
+            )
+            job.completed_at = datetime.now(UTC)
+            await db.commit()
+            return {
+                "id": job.id,
+                "status": job.status,
+                "error_message": job.error_message,
+                "disclaimer": PRELIMINARY_DISCLAIMER,
+            }
+        ml_resp = None
+    else:
+        ml_data_local = None
+
+    if ml_resp is not None and ml_resp.status_code != 200:
+        job.status = "failed"
+        job.error_message = f"ML service returned HTTP {ml_resp.status_code}: {ml_resp.text[:240]}"
+        job.completed_at = datetime.now(UTC)
+        await db.commit()
+        return {
+            "id": job.id,
+            "status": job.status,
+            "error_message": job.error_message,
+            "disclaimer": PRELIMINARY_DISCLAIMER,
+        }
+
+    ml_data = ml_data_local if ml_data_local is not None else ml_resp.json()
+    overlay_b64 = ml_data.get("overlay_png_base64")
+    overlay_available = False
+    if isinstance(overlay_b64, str) and overlay_b64:
+        import base64
+
+        overlay_dest = PRIVATE_STORAGE_DIR / "overlays" / f"{job.id}.png"
+        overlay_dest.parent.mkdir(parents=True, exist_ok=True)
+        overlay_dest.write_bytes(base64.b64decode(overlay_b64))
+        overlay_available = True
+
+    ai_evaluation = await evaluate_mri_with_gemini(
+        image_bytes=img_bytes,
+        mime_type=img_file.mime_type,
+        clinical_indication=study.clinical_indication,
+        ml_result=ml_data,
+    )
+
+    prediction_payload = {
+        "scores": ml_data.get("probabilities") or {},
+        "display_label": ml_data.get("display_label"),
+        "confidence": ml_data.get("confidence"),
+        "tumor_detected": ml_data.get("tumor_detected"),
+        "mask_positive": ml_data.get("mask_positive"),
+        "conflict_detected": ml_data.get("conflict_detected"),
+        "tumor_area_px": ml_data.get("tumor_area_px"),
+        "estimated_volume_cm3": ml_data.get("estimated_volume_cm3"),
+        "segmentation_threshold": ml_data.get("segmentation_threshold"),
+        "overlay_available": overlay_available,
+        "model_metadata": ml_data.get("model_metadata"),
+        "ai_evaluation": ai_evaluation,
+    }
+    pred = ModelPrediction(
+        job_id=job.id,
+        predicted_class=ml_data.get("predicted_class"),
+        probabilities=prediction_payload,
+        uncertainty_note=str(
+            ml_data.get("uncertainty_note")
+            or "Preliminary AI-assisted output; clinician verification required."
+        ),
+        disclaimer_text=PRELIMINARY_DISCLAIMER,
+    )
+    db.add(pred)
+    job.status = "awaiting_review"
+    job.completed_at = datetime.now(UTC)
+    study.status = "analyzed"
+    await write_audit_log(
+        db,
+        hospital_id=user.hospital_id,
+        actor_user_id=user.id,
+        actor_role="doctor",
+        action="imaging.inference_completed",
+        resource_type="inference_job",
+        resource_id=job.id,
+    )
     await db.commit()
-    return {"id": job.id, "status": job.status, "disclaimer": PRELIMINARY_DISCLAIMER}
+    return {
+        "id": job.id,
+        "status": job.status,
+        "prediction": {
+            "id": pred.id,
+            "predicted_class": pred.predicted_class,
+            "probabilities": pred.probabilities,
+            "uncertainty_note": pred.uncertainty_note,
+            "disclaimer_text": pred.disclaimer_text,
+        },
+        "disclaimer": PRELIMINARY_DISCLAIMER,
+    }
+
+
+@router.get("/imaging/jobs/{job_id}/overlay")
+async def stream_inference_overlay(
+    job_id: str,
+    user: User = Depends(require_roles("doctor")),
+    db: AsyncSession = Depends(get_db),
+) -> FileResponse:
+    job = (await db.execute(select(InferenceJob).where(InferenceJob.id == job_id))).scalar_one_or_none()
+    if job is None:
+        raise HTTPException(status_code=404, detail={"code": "JOB_NOT_FOUND", "message": "Inference job not found."})
+    study = (
+        await db.execute(
+            select(ImagingStudy).where(
+                ImagingStudy.id == job.study_id,
+                ImagingStudy.hospital_id == user.hospital_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if study is None:
+        raise HTTPException(status_code=403, detail={"code": "FORBIDDEN", "message": "Access denied."})
+
+    db.add(
+        AccessLog(
+            trace_id=trace_id_ctx.get(),
+            actor_user_id=user.id,
+            patient_id=study.patient_id,
+            resource_type="inference_overlay",
+            resource_id=job.id,
+            purpose="clinician_imaging_review",
+        )
+    )
+    await db.commit()
+
+    overlay_path = PRIVATE_STORAGE_DIR / "overlays" / f"{job.id}.png"
+    if not overlay_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "OVERLAY_MISSING", "message": "Segmentation overlay missing."},
+        )
+    return FileResponse(overlay_path, media_type="image/png")
 
 
 @router.post("/inference/predictions/{prediction_id}/review", status_code=status.HTTP_201_CREATED)

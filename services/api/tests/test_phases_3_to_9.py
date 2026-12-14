@@ -1,5 +1,7 @@
+import base64
 import io
 
+import httpx
 from httpx import AsyncClient
 from PIL import Image
 
@@ -65,6 +67,135 @@ async def test_imaging_upload_security_and_honest_blocked_inference(client: Asyn
     assert job_resp.status_code == 201
     assert job_resp.json()["status"] == "failed"
     assert "not supplied" in job_resp.json()["error_message"]
+
+
+async def test_active_mri_inference_gemini_evaluation_and_review(
+    client: AsyncClient,
+    monkeypatch,
+) -> None:
+    patients = (await client.get("/api/v1/patients", headers=_role("doctor"))).json()
+    patient_id = patients[0]["id"]
+
+    buf = io.BytesIO()
+    Image.new("L", (128, 128), color=95).save(buf, format="PNG")
+    upload = await client.post(
+        "/api/v1/imaging/studies",
+        headers=_role("doctor"),
+        data={"patient_id": patient_id, "clinical_indication": "Suspected glioma T1c"},
+        files={"file": ("mri_t1c.png", buf.getvalue(), "image/png")},
+    )
+    assert upload.status_code == 201
+    study_id = upload.json()["study_id"]
+    file_id = upload.json()["file_id"]
+
+    models = (await client.get("/api/v1/models", headers=_role("doctor"))).json()
+    active_versions = [v for v in models[0]["versions"] if v["status"] == "active"]
+    assert active_versions, "Expected seeded active trained model version"
+    active_mv_id = active_versions[0]["id"]
+
+    overlay_buf = io.BytesIO()
+    Image.new("RGB", (128, 128), color=(180, 20, 20)).save(overlay_buf, format="PNG")
+    overlay_b64 = base64.b64encode(overlay_buf.getvalue()).decode("ascii")
+
+    orig_post = httpx.AsyncClient.post
+
+    async def fake_post(self, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+        url_str = str(url)
+        if not (url_str.endswith("/predict") or "generativelanguage.googleapis.com" in url_str):
+            return await orig_post(self, url, *args, **kwargs)
+        req = httpx.Request("POST", url_str)
+        if url_str.endswith("/predict"):
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "predicted_class": "glioma",
+                    "display_label": "GLIOMA",
+                    "confidence": 0.912,
+                    "probabilities": {
+                        "glioma": 0.912,
+                        "meningioma": 0.051,
+                        "no_tumor": 0.019,
+                        "pituitary": 0.018,
+                    },
+                    "tumor_detected": True,
+                    "mask_positive": True,
+                    "conflict_detected": False,
+                    "tumor_area_px": 420,
+                    "estimated_volume_cm3": 2.1,
+                    "segmentation_threshold": 0.35,
+                    "uncertainty_note": "Preliminary decision support only.",
+                    "overlay_png_base64": overlay_b64,
+                    "model_metadata": {"classifier": "EfficientNet-B3 (4-class TTA)"},
+                },
+            )
+        return httpx.Response(
+            200,
+            request=req,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": (
+                                        '{"summary":"Trained EfficientNet-B3 and U-Net indicate a glioma region.",'
+                                        '"classification_assessment":"High confidence glioma (91.2%) with mask.",'
+                                        '"imaging_observations":"Focal red-masked lesion on axial MRI slice.",'
+                                        '"recommended_next_steps":["Review adjacent T1c slices","Confirm pathology"],'
+                                        '"confidence_level":"high"}'
+                                    )
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+
+    job_resp = await client.post(
+        "/api/v1/inference/jobs",
+        headers=_role("doctor"),
+        json={"study_id": study_id, "file_id": file_id, "model_version_id": active_mv_id},
+    )
+    assert job_resp.status_code == 201
+    job_data = job_resp.json()
+    assert job_data["status"] == "awaiting_review"
+    pred = job_data["prediction"]
+    assert pred["predicted_class"] == "glioma"
+    assert pred["probabilities"]["ai_evaluation"]["provider"] == "gemini"
+    assert pred["probabilities"]["overlay_available"] is True
+
+    studies = (await client.get("/api/v1/imaging/studies", headers=_role("doctor"))).json()
+    matched = next(s for s in studies if s["id"] == study_id)
+    assert matched["inference_jobs"][0]["prediction"]["predicted_class"] == "glioma"
+
+    overlay_resp = await client.get(
+        f"/api/v1/imaging/jobs/{job_data['id']}/overlay",
+        headers=_role("doctor"),
+    )
+    assert overlay_resp.status_code == 200
+    assert overlay_resp.headers["content-type"] == "image/png"
+
+    review_resp = await client.post(
+        f"/api/v1/inference/predictions/{pred['id']}/review",
+        headers=_role("doctor"),
+        json={
+            "decision": "approved",
+            "review_notes": "Clinician verified glioma region and mask.",
+            "released_to_patient": True,
+        },
+    )
+    assert review_resp.status_code == 201
+    assert review_resp.json()["released_to_patient"] is True
+
+    released = (
+        await client.get(f"/api/v1/imaging/patient/{patient_id}/released", headers=_role("patient"))
+    ).json()
+    assert any(r["study_id"] == study_id for r in released)
 
 
 async def test_recovery_checkin_rules_engine_alert_and_care_plan(client: AsyncClient) -> None:
