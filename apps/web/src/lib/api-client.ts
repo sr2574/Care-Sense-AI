@@ -34,8 +34,23 @@ export class ApiClientError extends Error {
   }
 }
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+export function getApiBaseUrl(): string {
+  // Server-side Vercel Functions / RSC: prefer runtime service binding API_URL.
+  if (typeof window === "undefined") {
+    if (process.env.API_URL) {
+      return new URL("api/v1", process.env.API_URL).toString().replace(/\/$/, "");
+    }
+    return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+  }
+
+  // Browser: use explicit override when set, otherwise same-origin /api/v1 routed to `api` service.
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
+  }
+  return "/api/v1";
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 export function inferActiveRoleFromBrowser(): UserRole {
   if (typeof window === "undefined") return "patient";
@@ -54,7 +69,7 @@ export async function apiRequest<T>(
   const activeRole = role ?? inferActiveRoleFromBrowser();
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...rest,
     body,
     headers: {
@@ -91,7 +106,7 @@ export async function apiFetchBlobUrl(
   role: UserRole,
   signal?: AbortSignal
 ): Promise<string> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     signal,
     headers: { "X-CareSense-Role": role },
   });

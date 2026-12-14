@@ -433,9 +433,9 @@ export function ReferenceLanding({
         {/* Hero Split Grid */}
         <section
           aria-labelledby="hero-heading"
-          className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-6 pt-6 pb-14 lg:grid-cols-12 lg:pt-8 lg:pb-16"
+          className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-6 pt-3 pb-10 lg:grid-cols-12 lg:py-8"
         >
-          <div className="space-y-6 lg:col-span-6">
+          <div className="space-y-5 lg:col-span-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/65 px-3 py-1 text-[11px] font-semibold text-[#4c1d95] backdrop-blur-xs">
               <Sparkles className="size-3.5 text-[#7c3aed]" aria-hidden="true" />
               <span>Hospital OS · Medical AI · Post-Op Recovery</span>
@@ -478,10 +478,10 @@ export function ReferenceLanding({
           </div>
 
           {/* Existing 3D Brain Model placed directly where reference brain sits */}
-          <div className="relative lg:col-span-6">
+          <div className="relative lg:col-span-7">
             <BrainViewer3D variant="hero" />
 
-            <div className="mt-2 flex items-center justify-end gap-3 text-xs text-[#3b4259]">
+            <div className="mt-3 flex items-center justify-end gap-3 text-xs text-[#3b4259]">
               <div className="flex -space-x-2" aria-hidden="true">
                 {["DR", "AD", "RX", "PT"].map((tag) => (
                   <span

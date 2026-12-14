@@ -170,44 +170,157 @@ export function BrainViewer3D({
     BRAIN_REGIONS.find((r) => r.id === activeRegion) ?? BRAIN_REGIONS[0];
 
   if (variant === "hero") {
+    const heroPositionMap: Record<BrainRegionId, string> = {
+      all: "sm:top-0 sm:left-2",
+      frontal: "sm:top-16 sm:left-0",
+      temporal: "sm:top-[45%] sm:-left-2",
+      cerebellum: "sm:bottom-16 sm:left-2",
+      parietal: "sm:top-16 sm:right-0",
+      occipital: "sm:top-[45%] sm:-right-2",
+      brainstem: "sm:bottom-16 sm:right-2",
+      limbic: "sm:bottom-2 sm:left-[18%]",
+      deep: "sm:bottom-2 sm:right-[14%]",
+    };
+
     return (
       <div
         aria-label="Interactive 3D Allen Human Brain Atlas"
         className={cn("relative w-full", className)}
       >
-        <div className="relative mx-auto h-[340px] w-full sm:h-[420px] lg:h-[460px]">
+        <div className="relative mx-auto flex flex-col items-center sm:block sm:h-[460px]">
           {/* Soft ambient halo + grounding shadow beneath the brain */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-8 rounded-full bg-[radial-gradient(circle_at_55%_45%,rgba(139,92,246,0.16),rgba(196,181,253,0.18)_48%,transparent_74%)] blur-2xl"
+            className="pointer-events-none absolute inset-12 rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(139,92,246,0.16),rgba(196,181,253,0.16)_46%,transparent_72%)] blur-2xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-14 bottom-6 left-14 h-8 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(109,40,217,0.28),transparent_72%)] blur-md"
+            className="pointer-events-none absolute right-20 bottom-12 left-20 hidden h-7 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(109,40,217,0.24),transparent_72%)] blur-md sm:block"
           />
 
-          {show3D ? (
-            <LazyBrainCanvas
-              activeRegion="all"
-              ghostCortex={false}
-              autoRotate={autoRotate}
-              resetSignal={resetSignal}
-              transparentCanvas
-              lightingPreset="lavender"
-              viewportClassName="relative z-10 h-full w-full"
-              onSelectRegion={setActiveRegion}
-              onHoverStructure={setHoveredStructure}
-              onContextLost={() => setContextLost(true)}
-            />
-          ) : (
-            <div className="relative z-10 flex h-full w-full items-center justify-center">
-              <AnatomicalSvgFallback
+          {/* Top-right floating action controls (Ghost Cortex / Pause / Reset / 2D) */}
+          <div className="z-20 mb-2 flex flex-wrap items-center justify-center gap-1 sm:absolute sm:top-0 sm:right-0 sm:mb-0">
+            {show3D && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setGhostCortex((g) => !g)}
+                  aria-pressed={ghostCortex}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs backdrop-blur-md transition-colors",
+                    ghostCortex
+                      ? "border-[#12131a] bg-[#12131a] text-white"
+                      : "border-white/80 bg-white/65 text-[#1e2230] hover:bg-white"
+                  )}
+                >
+                  Ghost Cortex
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoRotateToggle(!autoRotate)}
+                  aria-pressed={autoRotate}
+                  className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white"
+                >
+                  {autoRotate ? "Pause" : "Spin"}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRegion("all");
+                setGhostCortex(false);
+                setResetSignal((n) => n + 1);
+              }}
+              className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              disabled={!webglReady || contextLost}
+              onClick={() => setManual2D((v) => !v)}
+              className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white disabled:opacity-50"
+            >
+              {show3D ? "2D" : "3D"}
+            </button>
+          </div>
+
+          {/* 3D Canvas centered cleanly inside orbital stage */}
+          <div className="relative z-10 h-[300px] w-full sm:h-full">
+            {show3D ? (
+              <LazyBrainCanvas
                 activeRegion={activeRegion}
-                onSelect={setActiveRegion}
+                ghostCortex={ghostCortex}
+                autoRotate={autoRotate}
+                resetSignal={resetSignal}
+                transparentCanvas
+                lightingPreset="lavender"
+                viewportClassName="h-full w-full"
+                onSelectRegion={setActiveRegion}
+                onHoverStructure={setHoveredStructure}
+                onContextLost={() => setContextLost(true)}
               />
-            </div>
-          )}
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <AnatomicalSvgFallback
+                  activeRegion={activeRegion}
+                  onSelect={setActiveRegion}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* All 9 brain part pills floating directly around the 3D model (no card box) */}
+          <div
+            role="tablist"
+            aria-label="Anatomical brain regions"
+            className="relative z-20 mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:pointer-events-none sm:absolute sm:inset-0 sm:mt-0 sm:block"
+          >
+            {BRAIN_REGIONS.map((reg) => {
+              const selected = reg.id === activeRegion;
+              return (
+                <button
+                  key={reg.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  title={reg.functionSummary}
+                  onClick={() => {
+                    setActiveRegion(reg.id);
+                    if (reg.id === "limbic" || reg.id === "deep") {
+                      setGhostCortex(true);
+                    }
+                  }}
+                  className={cn(
+                    "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs backdrop-blur-md transition-all sm:absolute",
+                    heroPositionMap[reg.id],
+                    selected
+                      ? "border-[#12131a] bg-[#12131a] text-white shadow-sm"
+                      : "border-white/85 bg-white/65 text-[#1e2230] hover:border-purple-300 hover:bg-white/95"
+                  )}
+                >
+                  <span
+                    className="size-1.5 rounded-full"
+                    style={{ backgroundColor: reg.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{reg.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Minimal floating 1-line hover/selection readout directly under stage (no box) */}
+        <p
+          aria-live="polite"
+          className="mt-1 min-h-4 text-center text-[11px] font-medium text-[#434a5d]"
+        >
+          {hoveredStructure
+            ? `Structure: ${hoveredStructure}`
+            : `${activeMeta.label} — ${activeMeta.functionSummary}`}
+        </p>
       </div>
     );
   }

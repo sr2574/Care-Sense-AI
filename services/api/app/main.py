@@ -1,9 +1,13 @@
+import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import get_settings
+from app.core.database import AsyncSessionLocal, Base, engine
 from app.core.logging import TraceIdMiddleware, configure_logging, trace_id_ctx
 from app.modules.assistant_router import router as assistant_router
 from app.modules.auth.router import router as auth_router
@@ -29,6 +33,19 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    settings = get_settings()
+    if os.getenv("VERCEL") and settings.database_url.startswith("sqlite"):
+        from app.seed import seed_foundation
+
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with AsyncSessionLocal() as session:
+            await seed_foundation(session)
+    yield
+
+
 def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
@@ -38,6 +55,7 @@ def create_app() -> FastAPI:
         version="0.2.0",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
+        lifespan=_lifespan,
     )
 
     app.add_middleware(

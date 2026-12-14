@@ -1,8 +1,18 @@
+import os
 import secrets
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    if os.getenv("VERCEL"):
+        tmp_db = (Path(tempfile.gettempdir()) / "care_sense_dev.db").as_posix()
+        return f"sqlite+aiosqlite:///{tmp_db}"
+    return "sqlite+aiosqlite:///./care_sense_dev.db"
 
 
 class Settings(BaseSettings):
@@ -19,8 +29,8 @@ class Settings(BaseSettings):
     )
     debug: bool = False
 
-    # PostgreSQL is standard for dev/prod; SQLite async is allowed for zero-infra unit/CI runs.
-    database_url: str = "sqlite+aiosqlite:///./care_sense_dev.db"
+    # PostgreSQL is standard for dev/prod; SQLite async is allowed for zero-infra/Vercel demo fallback.
+    database_url: str = Field(default_factory=_default_database_url)
     redis_url: str = "redis://localhost:6379/0"
 
     session_cookie_name: str = "caresense_session"
@@ -39,8 +49,24 @@ class Settings(BaseSettings):
     s3_endpoint_url: str = "http://localhost:9000"
     s3_bucket_name: str = "caresense-private-medical"
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_postgres_scheme(cls, value: str) -> str:
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return value.replace("postgres://", "postgresql+asyncpg://", 1)
+            if value.startswith("postgresql://"):
+                return value.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return value
+
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
+        for host_env in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+            host = os.getenv(host_env)
+            if host:
+                origin = f"https://{host}"
+                if origin not in self.cors_origins:
+                    self.cors_origins.append(origin)
         if self.environment in {"staging", "production"} and len(self.session_secret_pepper) < 32:
             raise ValueError("SESSION_SECRET_PEPPER must be at least 32 characters in prod.")
         return self

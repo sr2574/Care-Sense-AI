@@ -326,6 +326,9 @@ describe("UI/UX Enhancement Architecture & Accessibility", () => {
     expect(
       screen.getByLabelText("Interactive 3D Allen Human Brain Atlas")
     ).toBeInTheDocument();
+    const cerebTab = screen.getByRole("tab", { name: /Cerebellum/i });
+    fireEvent.click(cerebTab);
+    expect(cerebTab).toHaveAttribute("aria-selected", "true");
 
     const faqBtn = screen.getByRole("button", {
       name: /Does the 3D brain or MRI AI Lab automatically diagnose brain tumours\?/i,

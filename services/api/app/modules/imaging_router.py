@@ -1,9 +1,13 @@
 import hashlib
 import io
+import os
+import tempfile
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urljoin
 
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
@@ -11,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_roles, write_audit_log
 from app.core.logging import trace_id_ctx
@@ -29,7 +34,14 @@ from app.models.hms import Doctor, Patient
 
 router = APIRouter(tags=["Brain Tumour AI Lab"])
 
-PRIVATE_STORAGE_DIR = Path(__file__).resolve().parents[3] / ".private_storage" / "imaging"
+PRIVATE_STORAGE_DIR = Path(
+    os.getenv(
+        "PRIVATE_STORAGE_DIR",
+        str(Path(tempfile.gettempdir()) / "caresense_private_storage" / "imaging")
+        if os.getenv("VERCEL")
+        else str(Path(__file__).resolve().parents[3] / ".private_storage" / "imaging"),
+    )
+)
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
 Image.MAX_IMAGE_PIXELS = 25_000_000  # Decompression-bomb guard
 PRELIMINARY_DISCLAIMER = (
@@ -101,6 +113,24 @@ def _validate_medical_image(raw_bytes: bytes) -> tuple[str, int, int]:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"code": "CORRUPT_IMAGE", "message": "Failed image safety/integrity check."},
         ) from exc
+
+
+@router.get("/models/runtime-health")
+async def get_ml_runtime_health(
+    _user: User = Depends(require_roles("admin", "doctor")),
+) -> dict[str, object]:
+    """Probes the internal `ml` service over Vercel's ML_SERVICE_URL binding (or local fallback)."""
+    base_url = os.getenv("ML_SERVICE_URL") or get_settings().ml_service_url
+    target = urljoin(base_url.rstrip("/") + "/", "health")
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            resp = await client.get(target)
+        if resp.status_code == 200:
+            payload = resp.json()
+            return {"reachable": True, "target": target, "ml": payload}
+        return {"reachable": False, "target": target, "status_code": resp.status_code}
+    except httpx.HTTPError as exc:
+        return {"reachable": False, "target": target, "reason": str(exc)}
 
 
 @router.get("/models")

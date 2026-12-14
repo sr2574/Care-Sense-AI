@@ -154,7 +154,7 @@ function AnatomicalBrainScene({
     box.getSize(size);
     box.getCenter(center);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const fitScale = (lightingPreset === "lavender" ? 2.95 : 2.6) / maxDim;
+    const fitScale = (lightingPreset === "lavender" ? 2.4 : 2.6) / maxDim;
     const offset: [number, number, number] = [
       -center.x * fitScale,
       -center.y * fitScale,
@@ -254,27 +254,49 @@ function AnatomicalBrainScene({
       <group ref={groupRef} onPointerMissed={() => onSelectRegion("all")}>
         <group position={brainParts.offset} scale={brainParts.fitScale}>
           {brainParts.meshes.map((item) => {
-            const isSelected = !isLavender && activeRegion !== "all" && item.regionId === activeRegion;
+            const isSelected = activeRegion !== "all" && item.regionId === activeRegion;
             const isOuterCortex =
               item.regionId === "frontal" ||
               item.regionId === "temporal" ||
               item.regionId === "parietal" ||
               item.regionId === "occipital";
-            const isGhosted = !isLavender && !isSelected && ghostCortex && isOuterCortex;
-            const isDimmed = !isLavender && !isSelected && !isGhosted && activeRegion !== "all";
-            const isTransparent = isGhosted || isDimmed;
-            const opacity = isSelected ? 1 : isGhosted ? 0.16 : isDimmed ? 0.38 : 1;
+            const isGhosted = !isSelected && ghostCortex && isOuterCortex;
+            const isDimmed = !isSelected && !isGhosted && activeRegion !== "all";
+            // In hero/lavender mode keep surrounding tissue solid & visible unless Ghost Cortex is explicitly enabled.
+            const isTransparent = isGhosted || (!isLavender && isDimmed);
+            const opacity = isSelected
+              ? 1
+              : isGhosted
+                ? isLavender
+                  ? 0.22
+                  : 0.16
+                : !isLavender && isDimmed
+                  ? 0.38
+                  : 1;
             const depthWrite = !isGhosted;
-            const color = isSelected && activeMeta ? activeMeta.color : item.baseColor;
+            const color =
+              isSelected && activeMeta
+                ? activeMeta.color
+                : isLavender && isDimmed
+                  ? "#6b66a8"
+                  : item.baseColor;
             const emissive =
               isSelected && activeMeta
                 ? activeMeta.color
-                : isLavender && (item.regionId === "limbic" || item.regionId === "deep")
-                  ? "#f97316"
-                  : isLavender
-                    ? "#4338ca"
-                    : "#000000";
-            const emissiveIntensity = isSelected ? 0.38 : isLavender ? 0.22 : 0;
+                : isLavender && isDimmed
+                  ? "#1e1b4b"
+                  : isLavender && (item.regionId === "limbic" || item.regionId === "deep")
+                    ? "#f97316"
+                    : isLavender
+                      ? "#4338ca"
+                      : "#000000";
+            const emissiveIntensity = isSelected
+              ? 0.42
+              : isLavender && isDimmed
+                ? 0.08
+                : isLavender
+                  ? 0.22
+                  : 0;
 
             return (
               <mesh
@@ -285,7 +307,6 @@ function AnatomicalBrainScene({
                 quaternion={item.quaternion}
                 scale={item.scale}
                 onPointerOver={(e) => {
-                  if (isLavender) return;
                   e.stopPropagation();
                   if (item.displayName) {
                     document.body.style.cursor = "pointer";
@@ -293,12 +314,10 @@ function AnatomicalBrainScene({
                   }
                 }}
                 onPointerOut={() => {
-                  if (isLavender) return;
                   document.body.style.cursor = "auto";
                   onHoverStructure(null);
                 }}
                 onClick={(e) => {
-                  if (isLavender) return;
                   e.stopPropagation();
                   onSelectRegion(item.regionId);
                 }}
@@ -385,7 +404,7 @@ export default function BrainViewerCanvas({
       <Canvas
         dpr={[1, 2]}
         camera={{
-          position: lightingPreset === "lavender" ? [2.6, 1.15, 3.2] : [2.8, 1.35, 3.3],
+          position: lightingPreset === "lavender" ? [2.75, 1.15, 3.35] : [2.8, 1.35, 3.3],
           fov: 40,
         }}
         gl={{
