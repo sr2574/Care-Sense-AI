@@ -15,11 +15,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // In standalone local dev/start (outside Vercel Services edge routing), proxy /api/* to FastAPI.
-  ...(!process.env.VERCEL
+  // Proxy /api/* to FastAPI when API_URL is configured (or local dev fallback).
+  ...(process.env.API_URL
     ? {
         async rewrites() {
-          const target = (process.env.API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+          const target = process.env.API_URL!.replace(/\/$/, "");
           return [
             {
               source: "/api/:path*",
@@ -28,7 +28,18 @@ const nextConfig: NextConfig = {
           ];
         },
       }
-    : {}),
+    : !process.env.VERCEL
+      ? {
+          async rewrites() {
+            return [
+              {
+                source: "/api/:path*",
+                destination: "http://127.0.0.1:8000/api/:path*",
+              },
+            ];
+          },
+        }
+      : {}),
 };
 
 export default withNextIntl(nextConfig);

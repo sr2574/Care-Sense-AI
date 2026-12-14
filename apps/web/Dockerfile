@@ -1,8 +1,8 @@
-# Stage 1: Install dependencies
+# Stage 1: Install dependencies cleanly on Alpine Linux (avoids Windows lockfile npm/cli#4828)
 FROM node:22-alpine AS deps
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY package.json ./
 RUN npm install --include=optional --no-audit --no-fund
 
 # Stage 2: Build Next.js production bundle
@@ -13,7 +13,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN mkdir -p public && npm run build
 
 # Stage 3: Minimal non-root runtime
 FROM node:22-alpine AS runner

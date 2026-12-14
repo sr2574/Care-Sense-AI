@@ -22,15 +22,21 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      # Use npm install --include=optional to avoid npm/cli#4828 missing native
-      # bindings (rolldown, lightningcss) when lockfiles originate on Windows.
-      - name: Install dependencies (with optional native bindings)
+      # Remove Windows-generated lockfiles before installing on Linux to prevent
+      # npm/cli#4828 from dropping Linux optional native bindings (rolldown,
+      # lightningcss, @tailwindcss/oxide).
+      - name: Install dependencies (with Linux optional native bindings)
         run: |
+          rm -rf ../../node_modules node_modules ../../package-lock.json package-lock.json
           npm install --include=optional --no-audit --no-fund
           node --input-type=module -e "await import('rolldown')" || npm install --no-save --no-audit --no-fund @rolldown/binding-linux-x64-gnu
           node -e "require('lightningcss')" || {
             LC_VER=$(node -e "const fs=require('fs'); for (const p of ['./node_modules/lightningcss/package.json','../../node_modules/lightningcss/package.json']) { if (fs.existsSync(p)) { console.log(JSON.parse(fs.readFileSync(p,'utf8')).version); break; } }")
             npm install --no-save --no-audit --no-fund "lightningcss-linux-x64-gnu@${LC_VER}"
+          }
+          node -e "require('@tailwindcss/oxide')" || {
+            OX_VER=$(node -e "const fs=require('fs'); for (const p of ['./node_modules/@tailwindcss/oxide/package.json','../../node_modules/@tailwindcss/oxide/package.json']) { if (fs.existsSync(p)) { console.log(JSON.parse(fs.readFileSync(p,'utf8')).version); break; } }")
+            npm install --no-save --no-audit --no-fund "@tailwindcss/oxide-linux-x64-gnu@${OX_VER}"
           }
       - name: Typecheck
         run: npm run typecheck
