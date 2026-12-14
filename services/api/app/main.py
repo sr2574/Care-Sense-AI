@@ -36,11 +36,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     settings = get_settings()
-    if os.getenv("VERCEL") and settings.database_url.startswith("sqlite"):
-        from app.seed import seed_foundation
-
+    is_managed = bool(os.getenv("VERCEL") or os.getenv("RENDER"))
+    if is_managed and settings.database_url.startswith("sqlite"):
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+    if is_managed and os.getenv("AUTO_SEED_DEMO", "true").lower() == "true":
+        from app.seed import seed_foundation
+
         async with AsyncSessionLocal() as session:
             await seed_foundation(session)
     yield

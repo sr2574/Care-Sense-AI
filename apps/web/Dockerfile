@@ -12,7 +12,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    DOCKER_BUILD=1
 RUN mkdir -p public && npm run build
 
 # Stage 3: Minimal non-root runtime
@@ -21,6 +22,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    NODE_OPTIONS="--max-old-space-size=384" \
     PORT=3000 \
     HOSTNAME="0.0.0.0"
 

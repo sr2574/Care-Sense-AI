@@ -1,0 +1,59 @@
+services:
+  - type: web
+    name: care-sense-ml
+    runtime: python
+    rootDir: services/ml
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+
+  - type: web
+    name: care-sense-api
+    runtime: python
+    rootDir: services/api
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    region: oregon
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ENVIRONMENT
+        value: production
+      - key: SESSION_SECRET_PEPPER
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: ML_SERVICE_URL
+        fromService:
+          type: web
+          name: care-sense-ml
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: care-sense-web
+    runtime: node
+    rootDir: apps/web
+    buildCommand: rm -rf node_modules package-lock.json ../../node_modules ../../package-lock.json && npm install --include=optional --no-audit --no-fund && npm run build
+    startCommand: npm start
+    plan: free
+    region: oregon
+    healthCheckPath: /en
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: API_URL
+        fromService:
+          type: web
+          name: care-sense-api
+          envVarKey: RENDER_EXTERNAL_URL

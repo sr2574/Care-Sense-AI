@@ -69,6 +69,12 @@ class Settings(BaseSettings):
                 origin = f"https://{host}"
                 if origin not in self.cors_origins:
                     self.cors_origins.append(origin)
+        for url_env in ("RENDER_EXTERNAL_URL", "FRONTEND_URL"):
+            url_val = os.getenv(url_env)
+            if url_val:
+                origin = url_val.rstrip("/")
+                if origin not in self.cors_origins:
+                    self.cors_origins.append(origin)
         if self.environment in {"staging", "production"} and len(self.session_secret_pepper) < 32:
             raise ValueError("SESSION_SECRET_PEPPER must be at least 32 characters in prod.")
         return self

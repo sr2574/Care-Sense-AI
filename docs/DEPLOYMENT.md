@@ -1,29 +1,34 @@
-# CARE-SENSE AI — Vercel Services Deployment Guide
+# CARE-SENSE AI — Deployment Guide (Render & Vercel)
 
-CARE-SENSE AI deploys as a single **Vercel Services** project defined in [vercel.json](../vercel.json):
+---
 
-| Service | Root | Runtime / Framework | Visibility | Bindings |
-| --- | --- | --- | --- | --- |
-| `web` | `apps/web` | Next.js (`16.5.1`) | Public (`/(.*)`) | `API_URL` → `api` |
-| `api` | `services/api` | FastAPI (`app/main.py`) | Public (`/api`, `/api/(.*)`) | `ML_SERVICE_URL` → `ml` |
-| `ml` | `services/ml` | FastAPI (`main.py`) | Internal only | — |
-| `worker` | `services/worker` | Python (`main.py`) | Internal only | `API_URL` → `api` |
+## Option 1: Render (Native Node + Python — Free Tier Ready)
 
-## Local Development (`vercel dev`)
+### A. 1-Click Blueprint (`render.yaml`)
+1. In Render Dashboard, click **New → Blueprint**.
+2. Select your `Care-Sense-AI` repository (`main` branch).
+3. Render automatically creates from [render.yaml](../render.yaml):
+   - **`care-sense-ml`** (`Python 3`, `services/ml`)
+   - **`care-sense-api`** (`Python 3`, `services/api`, auto-linked to `ML_SERVICE_URL`)
+   - **`care-sense-web`** (`Node`, `apps/web`, auto-linked to `API_URL` via runtime `/api/[...path]` proxy)
 
-Run all services together locally with injected service bindings:
+### B. Manual `New Web Service` Setup (Free Tier)
+Deploy **`care-sense-api`** first, then **`care-sense-web`** (and optionally **`care-sense-ml`**):
 
-```bash
-vercel dev
-```
+| Field | Backend API (`care-sense-api`) | Frontend Web (`care-sense-web`) | ML Service (`care-sense-ml`, optional) |
+| --- | --- | --- | --- |
+| **Language** | `Python 3` | `Node` | `Python 3` |
+| **Branch** | `main` | `main` | `main` |
+| **Root Directory** | `services/api` | `apps/web` | `services/ml` |
+| **Build Command** | `pip install --upgrade pip && pip install .` | `rm -rf node_modules package-lock.json ../../node_modules ../../package-lock.json && npm install --include=optional --no-audit --no-fund && npm run build` | `pip install --upgrade pip && pip install .` |
+| **Start Command** | `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` | `npm start` | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| **Compute** | Free (`512 MB RAM`) | Free (`512 MB RAM`) | Free (`512 MB RAM`) |
+| **Env Vars** | `PYTHON_VERSION=3.12.8`, `ENVIRONMENT=production`, `SESSION_SECRET_PEPPER=<32+ chars>`, `COOKIE_SECURE=true`, `AUTO_SEED_DEMO=true` | `NODE_VERSION=22`, `NODE_OPTIONS=--max-old-space-size=384`, `API_URL=https://<your-api-service>.onrender.com` | `PYTHON_VERSION=3.12.8` |
 
-## Production Environment Variables (Vercel Project Settings)
+---
 
-Set these in your Vercel project (**do not** manually set `API_URL` or `ML_SERVICE_URL` — Vercel injects them from `bindings`):
+## Option 2: Vercel Services (`vercel.json`)
 
-- `ENVIRONMENT=production`
-- `SESSION_SECRET_PEPPER` (at least 32 random characters)
-- `DATABASE_URL` (PostgreSQL connection string, e.g. Neon/Supabase/Vercel Postgres; without it, `services/api` falls back to ephemeral `/tmp/care_sense_dev.db` SQLite for demo evaluation)
-- `COOKIE_SECURE=true`
-
-> **Note:** On Vercel, `web` runs a clean `npm install --include=optional` without the Windows-generated `package-lock.json` so Linux native bindings (`lightningcss-linux-x64-gnu`, `@tailwindcss/oxide-linux-x64-gnu`) are installed properly during builds. In `services/ml`, `torch`/`torchvision`/`numpy` are declared under the optional `pytorch` extra so the Vercel Python Lambda stays well under Vercel's 500 MB function size limit (`services/ml` reports `blocked_missing_artifact` on `/health` until an external PyTorch/ONNX inference host or `.[pytorch]` container is attached).
+CARE-SENSE AI also includes [vercel.json](../vercel.json) for Vercel Services (`web`, `api`, `ml`, `worker`).
+- `services/ml` omits PyTorch on Vercel to stay within Vercel's 500 MB Python Lambda limit (`blocked_missing_artifact` unless an external PyTorch/ONNX inference host is attached).
+- Set `ENVIRONMENT=production`, `SESSION_SECRET_PEPPER` (≥32 chars), `DATABASE_URL` (PostgreSQL), and `COOKIE_SECURE=true` in Vercel Environment Variables.

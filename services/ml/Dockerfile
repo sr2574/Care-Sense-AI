@@ -12,7 +12,15 @@ RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home 
 COPY pyproject.toml main.py ./
 COPY adapters ./adapters
 
-RUN pip install --upgrade pip && pip install ".[pytorch]" && chown -R appuser:appgroup /app
+ARG INSTALL_PYTORCH=false
+
+RUN pip install --upgrade pip \
+    && if [ "$INSTALL_PYTORCH" = "true" ]; then \
+        pip install --extra-index-url https://download.pytorch.org/whl/cpu ".[pytorch]"; \
+    else \
+        pip install .; \
+    fi \
+    && chown -R appuser:appgroup /app
 
 USER appuser
 
