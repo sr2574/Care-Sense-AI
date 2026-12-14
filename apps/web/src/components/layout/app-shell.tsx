@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Activity,
   Bell,
   Building2,
   CalendarClock,
   CheckCheck,
+  ChevronDown,
+  ChevronRight,
   ClipboardList,
   FileText,
   Globe,
@@ -16,6 +19,8 @@ import {
   Menu,
   Moon,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   PhoneCall,
   ScanSearch,
   Search,
@@ -47,35 +52,101 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
+interface NavGroup {
+  id: string;
+  title: string;
+  items: NavItem[];
+}
+
+const ROLE_NAV_GROUPS: Record<UserRole, NavGroup[]> = {
   admin: [
-    { key: "overview", href: "/admin", icon: LayoutDashboard },
-    { key: "departments", href: "/admin/departments", icon: Building2 },
-    { key: "beds", href: "/admin/beds", icon: ClipboardList },
-    { key: "automation", href: "/admin/automation", icon: Sparkles },
-    { key: "audit", href: "/admin/audit", icon: ShieldAlert },
+    {
+      id: "overview",
+      title: "Overview",
+      items: [{ key: "overview", href: "/admin", icon: LayoutDashboard }],
+    },
+    {
+      id: "hospital",
+      title: "Hospital Management",
+      items: [
+        { key: "departments", href: "/admin/departments", icon: Building2 },
+        { key: "beds", href: "/admin/beds", icon: ClipboardList },
+      ],
+    },
+    {
+      id: "governance",
+      title: "Analytics & Governance",
+      items: [
+        { key: "automation", href: "/admin/automation", icon: Sparkles },
+        { key: "audit", href: "/admin/audit", icon: ShieldAlert },
+      ],
+    },
   ],
   doctor: [
-    { key: "overview", href: "/doctor", icon: LayoutDashboard },
-    { key: "patients", href: "/doctor/patients", icon: Users },
-    { key: "mriLab", href: "/doctor/mri-lab", icon: ScanSearch },
-    { key: "recovery", href: "/doctor/recovery", icon: Activity },
-    { key: "carePlans", href: "/doctor/care-plans", icon: Stethoscope },
+    {
+      id: "overview",
+      title: "Overview",
+      items: [{ key: "overview", href: "/doctor", icon: LayoutDashboard }],
+    },
+    {
+      id: "patients",
+      title: "Patient Management",
+      items: [{ key: "patients", href: "/doctor/patients", icon: Users }],
+    },
+    {
+      id: "intelligence",
+      title: "AI Clinical Intelligence",
+      items: [
+        { key: "mriLab", href: "/doctor/mri-lab", icon: ScanSearch },
+        { key: "recovery", href: "/doctor/recovery", icon: Activity },
+        { key: "carePlans", href: "/doctor/care-plans", icon: Stethoscope },
+      ],
+    },
   ],
   receptionist: [
-    { key: "overview", href: "/receptionist", icon: LayoutDashboard },
-    { key: "patients", href: "/receptionist/patients", icon: Users },
-    { key: "appointments", href: "/receptionist/appointments", icon: CalendarClock },
-    { key: "queue", href: "/receptionist/queue", icon: ListOrdered },
-    { key: "beds", href: "/receptionist/beds", icon: Building2 },
-    { key: "billing", href: "/receptionist/billing", icon: FileText },
+    {
+      id: "overview",
+      title: "Overview",
+      items: [{ key: "overview", href: "/receptionist", icon: LayoutDashboard }],
+    },
+    {
+      id: "patients",
+      title: "Patient Flow",
+      items: [
+        { key: "patients", href: "/receptionist/patients", icon: Users },
+        { key: "appointments", href: "/receptionist/appointments", icon: CalendarClock },
+        { key: "queue", href: "/receptionist/queue", icon: ListOrdered },
+      ],
+    },
+    {
+      id: "operations",
+      title: "Hospital Operations",
+      items: [
+        { key: "beds", href: "/receptionist/beds", icon: Building2 },
+        { key: "billing", href: "/receptionist/billing", icon: FileText },
+      ],
+    },
   ],
   patient: [
-    { key: "overview", href: "/patient", icon: LayoutDashboard },
-    { key: "myRecovery", href: "/patient/recovery", icon: Activity },
-    { key: "myCarePlan", href: "/patient/care-plan", icon: ClipboardList },
-    { key: "appointments", href: "/patient/appointments", icon: CalendarClock },
-    { key: "assistant", href: "/patient/assistant", icon: PhoneCall },
+    {
+      id: "overview",
+      title: "Overview",
+      items: [{ key: "overview", href: "/patient", icon: LayoutDashboard }],
+    },
+    {
+      id: "care",
+      title: "Recovery & Care",
+      items: [
+        { key: "myRecovery", href: "/patient/recovery", icon: Activity },
+        { key: "myCarePlan", href: "/patient/care-plan", icon: ClipboardList },
+        { key: "appointments", href: "/patient/appointments", icon: CalendarClock },
+      ],
+    },
+    {
+      id: "assistant",
+      title: "Support & Assistant",
+      items: [{ key: "assistant", href: "/patient/assistant", icon: PhoneCall }],
+    },
   ],
 };
 
@@ -84,6 +155,19 @@ const LOCALE_LABELS: Record<SupportedLocale, string> = {
   hi: "हिन्दी",
   bn: "বাংলা",
 };
+
+function subscribeSidebarState(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("caresense-sidebar-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("caresense-sidebar-change", callback);
+  };
+}
+
+function getSidebarCollapsedSnapshot(): boolean {
+  return window.localStorage.getItem("caresense-sidebar-collapsed") === "true";
+}
 
 interface NotificationItem {
   id: string;
@@ -116,12 +200,48 @@ export function AppShell({
   const queryClient = useQueryClient();
   const { resolvedTheme, palette, mounted, setTheme, setPalette } = useTheme();
 
+  const collapsed = React.useSyncExternalStore(
+    subscribeSidebarState,
+    getSidebarCollapsedSnapshot,
+    () => false
+  );
+
+  const toggleCollapsed = React.useCallback(() => {
+    if (typeof window === "undefined") return;
+    const next = !getSidebarCollapsedSnapshot();
+    window.localStorage.setItem("caresense-sidebar-collapsed", String(next));
+    window.dispatchEvent(new Event("caresense-sidebar-change"));
+  }, []);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleCollapsed();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleCollapsed]);
+
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const [emergencyOpen, setEmergencyOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [commandOpen, setCommandOpen] = React.useState(false);
+  const [closedGroups, setClosedGroups] = React.useState<Record<string, boolean>>({});
 
-  const navItems = ROLE_NAV_ITEMS[role];
+  const navGroups = ROLE_NAV_GROUPS[role];
+  const activeItem = navGroups
+    .flatMap((g) => g.items)
+    .find((item) => item.href === pathname);
+
+  const formattedDate = React.useMemo(() => {
+    return new Intl.DateTimeFormat(locale === "bn" ? "bn-IN" : locale === "hi" ? "hi-IN" : "en-IN", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date());
+  }, [locale]);
 
   const notifQuery = useQuery({
     queryKey: queryKeys.notifications(role),
@@ -150,10 +270,8 @@ export function AppShell({
   const unreadCount = notifQuery.data?.unread_count ?? 0;
   const notifications = notifQuery.data?.items ?? [];
 
-  const isNavItemActive = (href: string) => pathname === href;
-
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background bg-clinical-atmosphere text-foreground">
       <a
         href="#main-content"
         className="print:hidden sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
@@ -166,55 +284,135 @@ export function AppShell({
       </div>
 
       <div className="flex min-h-[calc(100vh-2rem)]">
-        <aside
+        <motion.aside
           aria-label="Primary portal navigation"
-          className="print:hidden hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex"
+          initial={false}
+          animate={{ width: collapsed ? 72 : 264 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="print:hidden hidden shrink-0 flex-col overflow-hidden border-r bg-sidebar text-sidebar-foreground md:flex"
         >
-          <div className="border-b px-5 py-4">
-            <Link href="/" className="block font-semibold tracking-tight">
-              {tCommon("brandName")}
-            </Link>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {tRoles(role)}
-            </p>
+          <div className="flex h-16 items-center justify-between gap-2 border-b px-3.5">
+            {!collapsed && (
+              <div className="min-w-0">
+                <Link
+                  href="/"
+                  className="block truncate font-semibold tracking-tight whitespace-nowrap"
+                >
+                  {tCommon("brandName")}
+                </Link>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground whitespace-nowrap">
+                  {tRoles(role)}
+                </p>
+              </div>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-9 shrink-0"
+              aria-label={collapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+              title={collapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="size-4" aria-hidden="true" />
+              )}
+            </Button>
           </div>
 
-          <nav className="flex-1 space-y-1 p-3">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = isNavItemActive(item.href);
+          <nav className="flex-1 space-y-3 overflow-y-auto p-2.5">
+            {navGroups.map((group) => {
+              const isGroupOpen = !closedGroups[group.id];
               return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                <div key={group.id} className="space-y-1">
+                  {!collapsed && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setClosedGroups((prev) => ({
+                          ...prev,
+                          [group.id]: !prev[group.id],
+                        }))
+                      }
+                      aria-expanded={isGroupOpen}
+                      className="flex w-full items-center justify-between rounded px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase hover:text-foreground"
+                    >
+                      <span className="truncate whitespace-nowrap">{group.title}</span>
+                      <ChevronDown
+                        className={cn(
+                          "size-3.5 shrink-0 transition-transform",
+                          !isGroupOpen && "-rotate-90"
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
                   )}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{tNav(item.key)}</span>
-                </Link>
+
+                  <AnimatePresence initial={false}>
+                    {(isGroupOpen || collapsed) && (
+                      <motion.div
+                        key="group-items"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        style={{ overflow: "hidden" }}
+                        className="space-y-0.5"
+                      >
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = pathname === item.href;
+                          const label = tNav(item.key);
+                          return (
+                            <Link
+                              key={item.key}
+                              href={item.href}
+                              title={collapsed ? label : undefined}
+                              aria-label={collapsed ? label : undefined}
+                              aria-current={isActive ? "page" : undefined}
+                              className={cn(
+                                "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                                collapsed && "justify-center px-0",
+                                isActive
+                                  ? "border border-primary/25 bg-accent text-accent-foreground shadow-2xs"
+                                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                              )}
+                            >
+                              <Icon className="size-4 shrink-0" aria-hidden="true" />
+                              {!collapsed && <span className="truncate">{label}</span>}
+                            </Link>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </nav>
 
-          <div className="border-t p-3">
+          <div className="border-t p-2.5">
             <Button
               type="button"
               variant="outline"
               size="touch"
-              className="w-full justify-start border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/50"
+              title={collapsed ? tCommon("emergencyButton") : undefined}
+              aria-label={tCommon("emergencyButton")}
+              className={cn(
+                "w-full border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/50",
+                collapsed ? "justify-center px-0" : "justify-start"
+              )}
               onClick={() => setEmergencyOpen(true)}
             >
-              <PhoneCall className="size-4" aria-hidden="true" />
-              <span>{tCommon("emergencyButton")}</span>
+              <PhoneCall className="size-4 shrink-0" aria-hidden="true" />
+              {!collapsed && (
+                <span className="truncate">{tCommon("emergencyButton")}</span>
+              )}
             </Button>
           </div>
-        </aside>
+        </motion.aside>
 
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
           <SheetContent
@@ -223,27 +421,34 @@ export function AppShell({
             description={tRoles(role)}
             closeLabel={tCommon("close")}
           >
-            <nav className="space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = isNavItemActive(item.href);
-                return (
-                  <Link
-                    key={item.key}
-                    href={item.href}
-                    onClick={() => setMobileNavOpen(false)}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{tNav(item.key)}</span>
-                  </Link>
-                );
-              })}
+            <nav className="space-y-4">
+              {navGroups.map((group) => (
+                <div key={group.id} className="space-y-1">
+                  <p className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {group.title}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.key}
+                        href={item.href}
+                        onClick={() => setMobileNavOpen(false)}
+                        className={cn(
+                          "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                          isActive
+                            ? "bg-accent text-accent-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <span>{tNav(item.key)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
             <div className="mt-6 border-t pt-4">
               <Button
@@ -264,8 +469,8 @@ export function AppShell({
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="print:hidden sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-3 backdrop-blur-xs sm:px-6">
-            <div className="flex items-center gap-2">
+          <header className="print:hidden sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-2.5 backdrop-blur-xs sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Button
                 type="button"
                 variant="outline"
@@ -276,13 +481,41 @@ export function AppShell({
               >
                 <Menu />
               </Button>
-              <span className="text-sm font-medium text-muted-foreground">
-                {tRoles(role)}
-                {userName ? ` · ${userName}` : ""}
-              </span>
+
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+                <Link
+                  href="/"
+                  className="hidden font-semibold text-foreground hover:text-primary sm:inline"
+                >
+                  {tCommon("brandName")}
+                </Link>
+                <ChevronRight
+                  className="hidden size-3.5 text-muted-foreground sm:inline"
+                  aria-hidden="true"
+                />
+                <span className="font-medium text-muted-foreground">
+                  {tRoles(role)}
+                  {userName ? ` · ${userName}` : ""}
+                </span>
+                {activeItem && (
+                  <>
+                    <ChevronRight
+                      className="size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span className="font-semibold text-foreground">
+                      {tNav(activeItem.key)}
+                    </span>
+                  </>
+                )}
+              </nav>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <span className="hidden text-xs text-muted-foreground tabular-nums lg:inline">
+                {formattedDate}
+              </span>
+
               {role !== "patient" && (
                 <Button
                   type="button"
@@ -416,7 +649,7 @@ export function AppShell({
             </div>
           </header>
 
-          <main id="main-content" className="flex-1 p-4 sm:p-6">
+          <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

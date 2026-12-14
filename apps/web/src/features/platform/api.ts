@@ -149,6 +149,7 @@ export interface AnalyticsOverviewResponse {
     doctors: number;
     departments: number;
     active_admissions: number;
+    discharged_admissions?: number;
     total_beds: number;
     occupied_beds: number;
     open_clinical_alerts: number;
@@ -156,11 +157,46 @@ export interface AnalyticsOverviewResponse {
   };
   appointment_breakdown: {
     scheduled: number;
+    completed?: number;
     cancelled: number;
   };
   billing_totals: {
     billed: string;
     collected: string;
+  };
+  demographics?: {
+    sex_breakdown: { sex: string; count: number }[];
+    age_groups: { group: string; count: number }[];
+  };
+  department_breakdown?: {
+    code: string;
+    department: string;
+    doctors: number;
+    appointments: number;
+    admissions: number;
+  }[];
+  disease_distribution?: {
+    code: string;
+    description: string;
+    count: number;
+  }[];
+  monthly_registrations?: {
+    month: string;
+    count: number;
+  }[];
+  imaging_analytics?: {
+    total_studies: number;
+    jobs_by_status: { status: string; count: number }[];
+    classification_distribution: { label: string; count: number }[];
+    reviewed_count: number;
+    released_count: number;
+  };
+  recovery_analytics?: {
+    total_checkins: number;
+    medication_adherence_percent: number | null;
+    avg_pain_score: number | null;
+    wound_status_breakdown: { status: string; count: number }[];
+    care_task_completion_percent: number | null;
   };
 }
 

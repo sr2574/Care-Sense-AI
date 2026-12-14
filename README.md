@@ -20,14 +20,19 @@ CARE-SENSE AI unifies hospital administration, longitudinal electronic medical r
 
 ```text
 care-sense-ai/
-├── apps/web/               # Next.js App Router frontend (EN/HI/BN)
+├── .github/
+│   └── workflows/ci.yml    # CI pipelines for web, api, ml, and worker
+├── apps/
+│   └── web/                # Next.js App Router frontend (EN/HI/BN) + Dockerfile
 ├── services/
-│   ├── api/                # FastAPI modular monolith + Alembic migrations + Pytest
-│   ├── worker/             # Celery background automation worker
-│   └── ml/                 # Isolated Brain Tumour & Recovery ML adapter service
+│   ├── api/                # FastAPI modular monolith + pyproject.toml + Alembic + Pytest + Dockerfile
+│   ├── worker/             # Celery background automation worker + pyproject.toml + Dockerfile
+│   └── ml/                 # Isolated Brain Tumour & Recovery ML adapter service + pyproject.toml + Dockerfile
 ├── docs/                   # Architecture, Schema, RBAC, Safety, Security & Audit docs
+├── .editorconfig           # Shared formatting rules across languages
+├── .env.example            # Environment variable template (no real secrets)
 ├── docker-compose.yml      # Postgres, Redis, MinIO, API, Worker, ML, Web
-└── .github/workflows/ci.yml
+└── Makefile                # Standard developer workflow commands
 ```
 
 ## 4. Quick Start (Local Development)

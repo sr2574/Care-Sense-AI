@@ -25,7 +25,9 @@ from app.models.foundation import Department, Hospital, Role, User
 from app.models.hms import (
     Appointment,
     Bed,
+    Diagnosis,
     Doctor,
+    Encounter,
     Invoice,
     InvoiceItem,
     Patient,
@@ -396,6 +398,91 @@ async def seed_foundation(db: AsyncSession, demo_password: str | None = None) ->
                 body="Subhajit Das (Demo Patient) is enrolled in 14-day home recovery tracking.",
             )
         )
+
+    # Synthetic multi-patient baseline cohorts (never modifying bed occupancy)
+    demo_cohorts = [
+        (
+            "MRN-2026-00002",
+            "Ananya Mukherjee (Synthetic Demo)",
+            date(1993, 9, 12),
+            "female",
+            "A+",
+            "+91-9830000012",
+            "Post-operative meningioma evaluation",
+            "D32.0",
+            "Benign neoplasm of cerebral meninges",
+        ),
+        (
+            "MRN-2026-00003",
+            "Rohan Kulkarni (Synthetic Demo)",
+            date(1981, 2, 24),
+            "male",
+            "B+",
+            "+91-9830000013",
+            "Recurrent migraine and imaging consult",
+            "G93.6",
+            "Cerebral oedema",
+        ),
+        (
+            "MRN-2026-00004",
+            "Meera Nair (Synthetic Demo)",
+            date(1964, 11, 5),
+            "female",
+            "AB+",
+            "+91-9830000014",
+            "Perioperative hypertension stabilization",
+            "I10",
+            "Essential (primary) hypertension",
+        ),
+    ]
+    for idx, (mrn, p_name, dob_val, sex_val, bg, ph, cc, icd, dx_desc) in enumerate(demo_cohorts, start=1):
+        exists_pt = (await db.execute(select(Patient).where(Patient.mrn == mrn))).scalar_one_or_none()
+        if exists_pt is None:
+            cohort_created = datetime.now(UTC) - timedelta(days=idx * 25)
+            pt_row = Patient(
+                hospital_id=hospital.id,
+                mrn=mrn,
+                full_name=p_name,
+                date_of_birth=dob_val,
+                sex=sex_val,
+                blood_group=bg,
+                phone=ph,
+                address="Synthetic Demo Cohort Record",
+                created_at=cohort_created,
+            )
+            db.add(pt_row)
+            await db.flush()
+            enc_row = Encounter(
+                hospital_id=hospital.id,
+                patient_id=pt_row.id,
+                doctor_id=doctor.id,
+                chief_complaint=cc,
+            )
+            db.add(enc_row)
+            await db.flush()
+            db.add(
+                Diagnosis(
+                    encounter_id=enc_row.id,
+                    patient_id=pt_row.id,
+                    icd10_code=icd,
+                    description=dx_desc,
+                    is_primary=True,
+                    recorded_by=doc_user.id,
+                )
+            )
+            slot = datetime.now(UTC) + timedelta(days=idx, hours=idx)
+            db.add(
+                Appointment(
+                    hospital_id=hospital.id,
+                    patient_id=pt_row.id,
+                    doctor_id=doctor.id,
+                    scheduled_start=slot,
+                    scheduled_end=slot + timedelta(minutes=20),
+                    status="scheduled",
+                    reason=f"{cc} (Synthetic Demo)",
+                    created_by=user_map["receptionist"].id,
+                )
+            )
 
     await db.commit()
 

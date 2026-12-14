@@ -9,9 +9,13 @@ import enMessages from "../messages/en.json";
 import hiMessages from "../messages/hi.json";
 import { ChartContainer } from "@/components/charts/chart-container";
 import { PatientBanner } from "@/components/clinical/patient-banner";
+import { AnalyticsSuite } from "@/components/dashboard/analytics-suite";
 import { InteractiveHero } from "@/components/landing/interactive-hero";
 import { PortalBento } from "@/components/landing/portal-bento";
+import { ReferenceLanding } from "@/components/landing/reference-landing";
 import { ThemeStudio } from "@/components/landing/theme-studio";
+import { BrainViewer3D } from "@/components/medical/brain-viewer-3d";
+import { AnimatedCounter } from "@/components/motion/gsap-primitives";
 import { AppProviders } from "@/components/providers";
 import { ToastProvider } from "@/components/ui/toast";
 import { CareContinuumSection } from "@/components/webgl/care-continuum-section";
@@ -52,6 +56,14 @@ vi.mock("@/features/platform/api", () => ({
     toggleCareTask: vi.fn(),
   },
 }));
+
+if (typeof window !== "undefined" && !window.ResizeObserver) {
+  window.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
 
 if (typeof window !== "undefined" && !window.matchMedia) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -202,6 +214,128 @@ describe("UI/UX Enhancement Architecture & Accessibility", () => {
     const mriTab = screen.getByRole("tab", { name: /Brain MRI Lab/i });
     fireEvent.click(mriTab);
     expect(screen.getByText(/Medical Imaging Vault & Gate/i)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("renders BrainViewer3D fallback atlas, switches anatomical regions, and passes axe", async () => {
+    const { container } = render(<BrainViewer3D />);
+    expect(
+      screen.getByRole("img", { name: /Anatomical sagittal brain atlas/i })
+    ).toBeInTheDocument();
+    const limbicTab = screen.getByRole("tab", { name: /Hippocampus & Limbic/i });
+    fireEvent.click(limbicTab);
+    expect(limbicTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getByText(/Deep limbic structures governing memory consolidation/i)
+    ).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("renders AnalyticsSuite with real DB schema data and AnimatedCounter accessibly", async () => {
+    const { container } = render(
+      <div>
+        <AnimatedCounter value={14} suffix=" patients" />
+        <AnalyticsSuite
+          analytics={{
+            counts: {
+              patients: 4,
+              doctors: 1,
+              departments: 3,
+              active_admissions: 0,
+              discharged_admissions: 0,
+              total_beds: 5,
+              occupied_beds: 0,
+              open_clinical_alerts: 1,
+              active_recovery_programmes: 1,
+            },
+            appointment_breakdown: { scheduled: 4, completed: 0, cancelled: 0 },
+            billing_totals: { billed: "1200.00", collected: "0.00" },
+            demographics: {
+              sex_breakdown: [
+                { sex: "female", count: 2 },
+                { sex: "male", count: 2 },
+              ],
+              age_groups: [
+                { group: "0-17", count: 0 },
+                { group: "18-35", count: 1 },
+                { group: "36-55", count: 2 },
+                { group: "56+", count: 1 },
+              ],
+            },
+            department_breakdown: [
+              {
+                code: "NEURO",
+                department: "Neurosurgery & Neurology",
+                doctors: 1,
+                appointments: 4,
+                admissions: 0,
+              },
+            ],
+            disease_distribution: [
+              {
+                code: "D32.0",
+                description: "Benign neoplasm of cerebral meninges",
+                count: 1,
+              },
+            ],
+            monthly_registrations: [{ month: "2026-12", count: 4 }],
+            imaging_analytics: {
+              total_studies: 0,
+              jobs_by_status: [],
+              classification_distribution: [],
+              reviewed_count: 0,
+              released_count: 0,
+            },
+            recovery_analytics: {
+              total_checkins: 2,
+              medication_adherence_percent: 100.0,
+              avg_pain_score: 4.0,
+              wound_status_breakdown: [{ status: "clean_dry", count: 2 }],
+              care_task_completion_percent: 50.0,
+            },
+          }}
+        />
+      </div>
+    );
+
+    expect(screen.getAllByText("14 patients").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("D32.0")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("renders redesigned ReferenceLanding with 3D brain hero callouts, FAQ accordion, and passes axe", async () => {
+    const { container } = render(
+      <ReferenceLanding
+        brandName="CARE-SENSE AI"
+        researchNotice="Research & demonstration platform — not a clinically validated medical device."
+        roleLabels={{
+          admin: "Hospital Administrator",
+          doctor: "Doctor",
+          receptionist: "Receptionist",
+          patient: "Patient",
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: /AI for Understanding Clinical & Brain Recovery/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Interactive 3D Allen Human Brain Atlas")
+    ).toBeInTheDocument();
+
+    const faqBtn = screen.getByRole("button", {
+      name: /Does the 3D brain or MRI AI Lab automatically diagnose brain tumours\?/i,
+    });
+    fireEvent.click(faqBtn);
+    expect(faqBtn).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByText(/mandatory clinician sign-off before patient release/i)
+    ).toBeInTheDocument();
+
     expect(await axe(container)).toHaveNoViolations();
   });
 });

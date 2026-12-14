@@ -12,17 +12,8 @@ import {
   Sparkles,
   UserPlus,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
-import { CHART_COLORS, ChartContainer } from "@/components/charts/chart-container";
+import { AnalyticsSuite } from "@/components/dashboard/analytics-suite";
+import { AnimatedCounter } from "@/components/motion/gsap-primitives";
 import { DataTable, type DataTableColumnDef } from "@/components/shared/data-table";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -229,16 +220,6 @@ export function AdminWorkspace({
   ];
 
   const counts = analyticsQuery.data?.counts;
-  const chartData = counts
-    ? [
-        { metric: "Patients", value: counts.patients },
-        { metric: "Doctors", value: counts.doctors },
-        { metric: "Admissions", value: counts.active_admissions },
-        { metric: "Occupied Beds", value: counts.occupied_beds },
-        { metric: "Recovery", value: counts.active_recovery_programmes },
-        { metric: "Open Alerts", value: counts.open_clinical_alerts },
-      ]
-    : [];
 
   if (section === "departments") {
     return (
@@ -579,7 +560,7 @@ export function AdminWorkspace({
           <CardHeader>
             <CardDescription>Registered Patients</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {counts?.patients ?? 0}
+              <AnimatedCounter value={counts?.patients ?? 0} />
             </CardTitle>
           </CardHeader>
         </Card>
@@ -611,27 +592,7 @@ export function AdminWorkspace({
         </Card>
       </div>
 
-      <ChartContainer
-        title="Hospital Operational Analytics"
-        subtitle={`Appointments: ${analyticsQuery.data?.appointment_breakdown.scheduled ?? 0} scheduled · ${analyticsQuery.data?.appointment_breakdown.cancelled ?? 0} cancelled`}
-        ariaLabel="Hospital operational metrics bar chart"
-        tableColumns={[
-          { key: "metric", label: "Metric" },
-          { key: "value", label: "Count" },
-        ]}
-        tableRows={chartData}
-        tableToggleLabels={{ showTable: "View as Data Table", showChart: "View Chart" }}
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey="metric" fontSize={12} />
-            <YAxis allowDecimals={false} fontSize={12} />
-            <Tooltip />
-            <Bar dataKey="value" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </ChartContainer>
+      <AnalyticsSuite analytics={analyticsQuery.data} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {quickModules.map((mod) => {

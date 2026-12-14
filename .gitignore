@@ -32,4 +32,6 @@ dist-ssr
 .private_storage/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+coverage/
 .next/

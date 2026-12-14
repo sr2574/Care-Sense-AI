@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -8,8 +9,14 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_roles
 from app.models.care_platform import (
     AutomationJobLog,
+    CarePlan,
+    CareTask,
     ClinicalAlert,
+    ImagingStudy,
+    InferenceJob,
+    ModelPrediction,
     Notification,
+    PredictionReview,
     RecoveryCheckIn,
     RecoveryProgramme,
 )
@@ -24,6 +31,7 @@ from app.models.hms import (
     Invoice,
     Patient,
     Prescription,
+    Ward,
 )
 
 router = APIRouter(tags=["Automation, Analytics & FHIR Interoperability"])
@@ -150,8 +158,18 @@ async def analytics_overview(
             select(func.count(Admission.id)).where(Admission.hospital_id == hid, Admission.status == "admitted")
         )
     ).scalar_one()
-    total_beds = (await db.execute(select(func.count(Bed.id)))).scalar_one()
-    occupied_beds = (await db.execute(select(func.count(Bed.id)).where(Bed.status == "occupied"))).scalar_one()
+    total_beds = (
+        await db.execute(
+            select(func.count(Bed.id)).join(Ward, Bed.ward_id == Ward.id).where(Ward.hospital_id == hid)
+        )
+    ).scalar_one()
+    occupied_beds = (
+        await db.execute(
+            select(func.count(Bed.id))
+            .join(Ward, Bed.ward_id == Ward.id)
+            .where(Ward.hospital_id == hid, Bed.status == "occupied")
+        )
+    ).scalar_one()
     open_alerts = (
         await db.execute(
             select(func.count(ClinicalAlert.id)).where(
@@ -168,8 +186,106 @@ async def analytics_overview(
             )
         )
     ).scalar_one()
-    appts = (await db.execute(select(Appointment.status).where(Appointment.hospital_id == hid))).scalars().all()
+    appts = (
+        await db.execute(select(Appointment.status, Appointment.doctor_id).where(Appointment.hospital_id == hid))
+    ).all()
     invoices = (await db.execute(select(Invoice).where(Invoice.hospital_id == hid))).scalars().all()
+
+    # Patient demographics & monthly registration metrics from real Patient rows
+    patients = (await db.execute(select(Patient).where(Patient.hospital_id == hid))).scalars().all()
+    today = datetime.now(UTC).date()
+    sex_counts: Counter[str] = Counter()
+    age_buckets = {"0-17": 0, "18-35": 0, "36-55": 0, "56+": 0}
+    month_counts: Counter[str] = Counter()
+    for pt in patients:
+        sex_counts[pt.sex] += 1
+        years = today.year - pt.date_of_birth.year - (
+            (today.month, today.day) < (pt.date_of_birth.month, pt.date_of_birth.day)
+        )
+        if years < 18:
+            age_buckets["0-17"] += 1
+        elif years <= 35:
+            age_buckets["18-35"] += 1
+        elif years <= 55:
+            age_buckets["36-55"] += 1
+        else:
+            age_buckets["56+"] += 1
+        month_counts[pt.created_at.strftime("%Y-%m")] += 1
+
+    # Department distribution joined via Doctor -> Appointment & Admission
+    depts = (await db.execute(select(Department).where(Department.hospital_id == hid))).scalars().all()
+    docs = (await db.execute(select(Doctor).where(Doctor.hospital_id == hid))).scalars().all()
+    admissions = (
+        await db.execute(
+            select(Admission.admitting_doctor_id, Admission.status).where(Admission.hospital_id == hid)
+        )
+    ).all()
+    doc_dept = {d.id: d.department_id for d in docs}
+    dept_doctors: Counter[str] = Counter(d.department_id for d in docs)
+    dept_appts: Counter[str] = Counter()
+    for _st, doc_id in appts:
+        if doc_id in doc_dept:
+            dept_appts[doc_dept[doc_id]] += 1
+    dept_admissions: Counter[str] = Counter()
+    for doc_id, _adm_st in admissions:
+        if doc_id in doc_dept:
+            dept_admissions[doc_dept[doc_id]] += 1
+
+    # Disease / diagnosis ICD-10 breakdown
+    diag_rows = (
+        await db.execute(
+            select(Diagnosis.icd10_code, Diagnosis.description)
+            .join(Patient, Diagnosis.patient_id == Patient.id)
+            .where(Patient.hospital_id == hid)
+        )
+    ).all()
+    diag_counts: Counter[tuple[str, str]] = Counter((code, desc_txt) for code, desc_txt in diag_rows)
+
+    # Imaging & AI inference real counts (zero fabrication)
+    studies = (await db.execute(select(ImagingStudy.id).where(ImagingStudy.hospital_id == hid))).scalars().all()
+    jobs = (
+        await db.execute(
+            select(InferenceJob.id, InferenceJob.status)
+            .join(ImagingStudy, InferenceJob.study_id == ImagingStudy.id)
+            .where(ImagingStudy.hospital_id == hid)
+        )
+    ).all()
+    job_status_counts = Counter(st for _jid, st in jobs)
+    preds = (
+        await db.execute(
+            select(ModelPrediction.predicted_class)
+            .join(InferenceJob, ModelPrediction.job_id == InferenceJob.id)
+            .join(ImagingStudy, InferenceJob.study_id == ImagingStudy.id)
+            .where(ImagingStudy.hospital_id == hid)
+        )
+    ).scalars().all()
+    pred_counts = Counter(p for p in preds if p)
+    reviews = (
+        await db.execute(
+            select(PredictionReview.released_to_patient)
+            .join(ModelPrediction, PredictionReview.prediction_id == ModelPrediction.id)
+            .join(InferenceJob, ModelPrediction.job_id == InferenceJob.id)
+            .join(ImagingStudy, InferenceJob.study_id == ImagingStudy.id)
+            .where(ImagingStudy.hospital_id == hid)
+        )
+    ).scalars().all()
+
+    # Recovery adherence & check-ins
+    checkins = (
+        await db.execute(
+            select(RecoveryCheckIn.pain_score, RecoveryCheckIn.medication_taken, RecoveryCheckIn.wound_status)
+            .join(RecoveryProgramme, RecoveryCheckIn.programme_id == RecoveryProgramme.id)
+            .where(RecoveryProgramme.hospital_id == hid)
+        )
+    ).all()
+    care_tasks = (
+        await db.execute(
+            select(CareTask.is_completed_today)
+            .join(CarePlan, CareTask.care_plan_id == CarePlan.id)
+            .where(CarePlan.hospital_id == hid)
+        )
+    ).scalars().all()
+    wound_counts = Counter(w for _p, _m, w in checkins)
 
     return {
         "counts": {
@@ -177,18 +293,74 @@ async def analytics_overview(
             "doctors": total_doctors,
             "departments": total_depts,
             "active_admissions": active_admissions,
+            "discharged_admissions": sum(1 for _d, st in admissions if st == "discharged"),
             "total_beds": total_beds,
             "occupied_beds": occupied_beds,
             "open_clinical_alerts": open_alerts,
             "active_recovery_programmes": active_recovery,
         },
         "appointment_breakdown": {
-            "scheduled": sum(1 for s in appts if s == "scheduled"),
-            "cancelled": sum(1 for s in appts if s == "cancelled"),
+            "scheduled": sum(1 for st, _d in appts if st == "scheduled"),
+            "completed": sum(1 for st, _d in appts if st == "completed"),
+            "cancelled": sum(1 for st, _d in appts if st == "cancelled"),
         },
         "billing_totals": {
             "billed": str(sum((inv.total_amount for inv in invoices), start=0)),
             "collected": str(sum((inv.paid_amount for inv in invoices), start=0)),
+        },
+        "demographics": {
+            "sex_breakdown": [{"sex": k, "count": v} for k, v in sorted(sex_counts.items())],
+            "age_groups": [{"group": k, "count": v} for k, v in age_buckets.items()],
+        },
+        "department_breakdown": [
+            {
+                "code": dept.code,
+                "department": dept.name,
+                "doctors": dept_doctors.get(dept.id, 0),
+                "appointments": dept_appts.get(dept.id, 0),
+                "admissions": dept_admissions.get(dept.id, 0),
+            }
+            for dept in sorted(depts, key=lambda x: x.name)
+        ],
+        "disease_distribution": [
+            {"code": code, "description": desc_txt, "count": cnt}
+            for (code, desc_txt), cnt in diag_counts.most_common(10)
+        ],
+        "monthly_registrations": [
+            {"month": month, "count": cnt}
+            for month, cnt in sorted(month_counts.items())
+        ],
+        "imaging_analytics": {
+            "total_studies": len(studies),
+            "jobs_by_status": [
+                {"status": k, "count": v} for k, v in sorted(job_status_counts.items())
+            ],
+            "classification_distribution": [
+                {"label": k, "count": v} for k, v in pred_counts.most_common()
+            ],
+            "reviewed_count": len(reviews),
+            "released_count": sum(1 for rel in reviews if rel),
+        },
+        "recovery_analytics": {
+            "total_checkins": len(checkins),
+            "medication_adherence_percent": (
+                round(sum(1 for _p, med, _w in checkins if med) / len(checkins) * 100, 1)
+                if checkins
+                else None
+            ),
+            "avg_pain_score": (
+                round(sum(p for p, _m, _w in checkins) / len(checkins), 1)
+                if checkins
+                else None
+            ),
+            "wound_status_breakdown": [
+                {"status": k, "count": v} for k, v in sorted(wound_counts.items())
+            ],
+            "care_task_completion_percent": (
+                round(sum(1 for done in care_tasks if done) / len(care_tasks) * 100, 1)
+                if care_tasks
+                else None
+            ),
         },
     }
 

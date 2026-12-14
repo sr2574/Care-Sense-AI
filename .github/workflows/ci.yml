@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -18,11 +22,20 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run lint
-      - run: npx vitest run
-      - run: npm run build
+      # Use npm install --include=optional to avoid npm/cli#4828 missing native
+      # bindings (e.g. @rolldown/binding-*) when lockfiles originate on Windows.
+      - name: Install dependencies (with optional native bindings)
+        run: |
+          npm install --include=optional --no-audit --no-fund
+          node --input-type=module -e "await import('rolldown')" || npm install --no-save --no-audit --no-fund @rolldown/binding-linux-x64-gnu
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit & accessibility tests
+        run: npm test
+      - name: Production build
+        run: npm run build
 
   api:
     runs-on: ubuntu-latest
@@ -34,7 +47,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy[asyncio] alembic asyncpg aiosqlite pwdlib[argon2] python-multipart email-validator httpx pytest pytest-asyncio ruff
-      - run: ruff check app tests
-      - run: alembic upgrade head
-      - run: pytest -v
+          cache: pip
+          cache-dependency-path: services/api/pyproject.toml
+      - name: Install API & dev dependencies from pyproject.toml
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check app tests
+      - name: Run database migrations
+        run: alembic upgrade head
+      - name: Run pytest
+        run: pytest -v
+
+  ml:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install ML service dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install . pytest httpx
+      - name: Smoke import & tests
+        run: |
+          python -c "import main; print('ML service import OK')"
+          if [ -d tests ]; then pytest -v; fi
+
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install worker dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+      - name: Smoke import check
+        run: python -c "from app.celery_app import celery_app; print('Worker import OK:', celery_app.main)"

@@ -81,10 +81,10 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <div className="max-h-[540px] overflow-auto rounded-lg border bg-card">
         <table className="w-full border-collapse text-left text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
-          <thead className="border-b bg-muted/50 text-xs font-medium text-muted-foreground">
+          <thead className="sticky top-0 z-10 border-b bg-muted text-xs font-medium text-muted-foreground shadow-2xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

@@ -38,63 +38,63 @@
   --radius-xl: calc(var(--radius) * 1.25);
 }
 
-/* Default Preset: CARE-SENSE Clinical Teal */
+/* Default Preset: CARE-SENSE Midnight Navy & Medical Teal */
 :root {
   --radius: 0.5rem;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f6f9fc;
+  --foreground: #0b1526;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0b1526;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #0b1526;
   --primary: #0f766e;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
+  --secondary: #edf3f8;
+  --secondary-foreground: #0b1526;
+  --muted: #eef3f8;
   --muted-foreground: #475569;
-  --accent: #e6f4f1;
-  --accent-foreground: #115e59;
+  --accent: #e1f4f2;
+  --accent-foreground: #0d5c55;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
+  --border: #dde6ef;
   --input: #cbd5e1;
   --ring: #0f766e;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
+  --sidebar-foreground: #0b1526;
+  --sidebar-border: #dde6ef;
   --chart-1: #0f766e;
-  --chart-2: #b91c1c;
-  --chart-3: #0284c7;
-  --chart-4: #7c3aed;
+  --chart-2: #0284c7;
+  --chart-3: #b91c1c;
+  --chart-4: #6366f1;
 }
 
 .dark {
-  --background: #0b1117;
-  --foreground: #f1f5f9;
-  --card: #111923;
-  --card-foreground: #f1f5f9;
-  --popover: #111923;
-  --popover-foreground: #f1f5f9;
+  --background: #070d16;
+  --foreground: #edf3f9;
+  --card: #0d1624;
+  --card-foreground: #edf3f9;
+  --popover: #111c2d;
+  --popover-foreground: #edf3f9;
   --primary: #2dd4bf;
   --primary-foreground: #042f2e;
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
-  --muted: #1e293b;
+  --secondary: #152235;
+  --secondary-foreground: #edf3f9;
+  --muted: #131f30;
   --muted-foreground: #94a3b8;
-  --accent: #134e4a;
-  --accent-foreground: #ccfbf1;
+  --accent: #103b3e;
+  --accent-foreground: #bbf7f0;
   --destructive: #f87171;
   --destructive-foreground: #450a0a;
-  --border: #1e293b;
-  --input: #334155;
+  --border: #1b2a3f;
+  --input: #2c3e58;
   --ring: #2dd4bf;
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-border: #1e293b;
+  --sidebar: #09111d;
+  --sidebar-foreground: #edf3f9;
+  --sidebar-border: #19273b;
   --chart-1: #2dd4bf;
-  --chart-2: #f87171;
-  --chart-3: #38bdf8;
+  --chart-2: #38bdf8;
+  --chart-3: #f87171;
   --chart-4: #a78bfa;
 }
 
@@ -304,6 +304,27 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Atmospheric Medical Surface Helpers (pure CSS, zero bitmap bloat) */
+.bg-clinical-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-clinical-atmosphere {
+  background-image:
+    radial-gradient(640px 340px at 14% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%),
+    radial-gradient(520px 300px at 88% 12%, color-mix(in srgb, var(--chart-2) 7%, transparent), transparent 72%);
+}
+
+.bg-imaging-vault {
+  background-color: #0b1320;
+  background-image:
+    radial-gradient(500px 260px at 50% 0%, rgba(45, 212, 191, 0.1), transparent 70%),
+    linear-gradient(180deg, #0b1320 0%, #09101b 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

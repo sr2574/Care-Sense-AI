@@ -4,6 +4,7 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Eye, ScanSearch, Upload } from "lucide-react";
 
+import { BrainViewer3D } from "@/components/medical/brain-viewer-3d";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -174,7 +175,10 @@ export function MriLabPanel({ patientId }: { patientId: string }) {
     : studies;
 
   return (
-    <Card id="mri-lab">
+    <div className="space-y-6">
+      <BrainViewer3D />
+
+      <Card id="mri-lab">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -437,5 +441,6 @@ export function MriLabPanel({ patientId }: { patientId: string }) {
         </DialogContent>
       </Dialog>
     </Card>
+    </div>
   );
 }

@@ -149,7 +149,14 @@ async def test_automation_analytics_and_fhir_bundle(client: AsyncClient) -> None
 
     analytics = await client.get("/api/v1/analytics/overview", headers=_role("admin"))
     assert analytics.status_code == 200
-    assert analytics.json()["counts"]["patients"] >= 1
+    payload = analytics.json()
+    assert payload["counts"]["patients"] >= 1
+    assert "demographics" in payload
+    assert "department_breakdown" in payload
+    assert "disease_distribution" in payload
+    assert "monthly_registrations" in payload
+    assert "imaging_analytics" in payload
+    assert "recovery_analytics" in payload
 
     patient_id = (await client.get("/api/v1/patients", headers=_role("doctor"))).json()[0]["id"]
     fhir = await client.get(

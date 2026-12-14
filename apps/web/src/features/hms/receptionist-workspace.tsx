@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Building2,
   CalendarClock,
+  Download,
   FileText,
   ListOrdered,
   Printer,
@@ -56,6 +57,7 @@ export function ReceptionistWorkspace({
   const { pushToast } = useToast();
 
   const [search, setSearch] = React.useState("");
+  const [sexFilter, setSexFilter] = React.useState<"all" | "female" | "male" | "other">("all");
   const debouncedSearch = useDebounce(search.trim(), 250);
   const [errorBanner, setErrorBanner] = React.useState<string | null>(null);
 
@@ -299,12 +301,79 @@ export function ReceptionistWorkspace({
     [patients]
   );
 
+  const filteredPatients = React.useMemo(() => {
+    if (sexFilter === "all") return patients;
+    return patients.filter((p) => p.sex.toLowerCase() === sexFilter);
+  }, [patients, sexFilter]);
+
+  function exportPatientsCsv() {
+    const header = ["MRN", "Full Name", "DOB", "Sex", "Blood Group", "Phone", "Status"];
+    const rows = filteredPatients.map((p) => [
+      p.mrn,
+      p.full_name,
+      p.date_of_birth,
+      p.sex,
+      p.blood_group ?? "",
+      p.phone,
+      p.status,
+    ]);
+    const csv = [header, ...rows]
+      .map((line) => line.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `caresense-patients-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const patientColumns: DataTableColumnDef<PatientRecord>[] = [
-    { accessorKey: "mrn", header: "MRN" },
+    {
+      accessorKey: "mrn",
+      header: "MRN",
+      cell: ({ row }) => (
+        <span className="font-mono text-xs tabular-nums">{row.original.mrn}</span>
+      ),
+    },
     { accessorKey: "full_name", header: "Patient Name" },
-    { accessorKey: "sex", header: "Sex" },
+    {
+      accessorKey: "date_of_birth",
+      header: "Age / Sex",
+      cell: ({ row }) => {
+        const dobDate = new Date(row.original.date_of_birth);
+        const age = Number.isNaN(dobDate.getTime())
+          ? "—"
+          : `${Math.max(0, new Date().getFullYear() - dobDate.getFullYear())}y`;
+        return (
+          <span className="text-xs capitalize tabular-nums">
+            {age} · {row.original.sex}
+          </span>
+        );
+      },
+    },
     { accessorKey: "blood_group", header: "Blood Group" },
     { accessorKey: "phone", header: "Phone" },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => (
+        <StatusPill tone="stable" label={row.original.status} />
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => (
+        <Link
+          href={`/doctor/patients?patientId=${encodeURIComponent(row.original.id)}`}
+          className="inline-flex h-8 items-center rounded border bg-background px-2 text-xs font-medium hover:bg-muted"
+        >
+          Open EMR
+        </Link>
+      ),
+    },
   ];
 
   const bannerBlock = errorBanner ? (
@@ -406,18 +475,39 @@ export function ReceptionistWorkspace({
                 <CardTitle>Registered Patients</CardTitle>
                 <CardDescription>Live hospital directory.</CardDescription>
               </div>
-              <Input
-                aria-label="Search patients by name or MRN"
-                placeholder="Search name or MRN..."
-                className="w-64"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  aria-label="Search patients by name or MRN"
+                  placeholder="Search name or MRN..."
+                  className="w-52"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <select
+                  aria-label="Filter by recorded sex"
+                  value={sexFilter}
+                  onChange={(e) =>
+                    setSexFilter(
+                      e.target.value as "all" | "female" | "male" | "other"
+                    )
+                  }
+                  className="h-9 rounded-md border border-input bg-card px-2.5 text-xs"
+                >
+                  <option value="all">All Sexes</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="other">Other</option>
+                </select>
+                <Button type="button" size="sm" variant="outline" onClick={exportPatientsCsv}>
+                  <Download className="size-3.5" aria-hidden="true" />
+                  <span>Export CSV</span>
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               <DataTable
                 columns={patientColumns}
-                data={patients}
+                data={filteredPatients}
                 caption="Registered patients directory"
                 isLoading={patientsQuery.isPending}
                 isError={patientsQuery.isError}

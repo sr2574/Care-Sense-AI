@@ -133,7 +133,9 @@ export function PatientBanner({
           <span>Allergies:</span>
         </span>
         {allergies.length === 0 ? (
-          <span className="text-muted-foreground">No documented allergies</span>
+          <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+            Not recorded — verify allergies before prescribing
+          </span>
         ) : (
           allergies.map((a) => (
             <span
