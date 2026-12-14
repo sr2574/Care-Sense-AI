@@ -29,7 +29,7 @@ jobs:
           npm install --include=optional --no-audit --no-fund
           node --input-type=module -e "await import('rolldown')" || npm install --no-save --no-audit --no-fund @rolldown/binding-linux-x64-gnu
           node -e "require('lightningcss')" || {
-            LC_VER=$(node -p "require(require.resolve('lightningcss/package.json')).version")
+            LC_VER=$(node -e "const fs=require('fs'); for (const p of ['./node_modules/lightningcss/package.json','../../node_modules/lightningcss/package.json']) { if (fs.existsSync(p)) { console.log(JSON.parse(fs.readFileSync(p,'utf8')).version); break; } }")
             npm install --no-save --no-audit --no-fund "lightningcss-linux-x64-gnu@${LC_VER}"
           }
       - name: Typecheck
