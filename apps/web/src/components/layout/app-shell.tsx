@@ -235,13 +235,16 @@ export function AppShell({
     .flatMap((g) => g.items)
     .find((item) => item.href === pathname);
 
-  const formattedDate = React.useMemo(() => {
-    return new Intl.DateTimeFormat(locale === "bn" ? "bn-IN" : locale === "hi" ? "hi-IN" : "en-IN", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date());
-  }, [locale]);
+  const formattedDate = React.useSyncExternalStore(
+    () => () => {},
+    () =>
+      new Intl.DateTimeFormat(locale === "bn" ? "bn-IN" : locale === "hi" ? "hi-IN" : "en-IN", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(new Date()),
+    () => ""
+  );
 
   const notifQuery = useQuery({
     queryKey: queryKeys.notifications(role),
@@ -512,7 +515,10 @@ export function AppShell({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="hidden text-xs text-muted-foreground tabular-nums lg:inline">
+              <span
+                className="hidden text-xs text-muted-foreground tabular-nums lg:inline"
+                suppressHydrationWarning
+              >
                 {formattedDate}
               </span>
 
