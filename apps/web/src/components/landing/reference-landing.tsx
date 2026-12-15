@@ -546,36 +546,12 @@ export function ReferenceLanding({
                 <span>Launch MRI AI Lab</span>
               </Link>
             </div>
-
-            <p className="hidden text-[11px] text-[#525a70] md:block">
-              Interactive 3D visualization uses the{" "}
-              <span className="font-semibold text-[#11131a]">
-                Allen Human Reference Atlas (CC BY 4.0 · 283 structures)
-              </span>{" "}
-              for neuroanatomical reference.
-            </p>
           </div>
 
           {/* Existing 3D Brain Model rendered only on tablet/desktop (>= 768px) for fast mobile UX */}
           {isDesktop && (
             <div className="relative hidden min-w-0 md:block lg:col-span-7">
               <BrainViewer3D variant="hero" />
-
-              <div className="mt-3 flex items-center justify-end gap-3 text-xs text-[#3b4259]">
-                <div className="flex -space-x-2" aria-hidden="true">
-                  {["DR", "AD", "RX", "PT"].map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-[#1e1b4b] text-[10px] font-bold text-white shadow-xs"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <span>
-                  <strong className="font-semibold text-[#11131a]">4 Role Portals</strong> · Unified Clinical OS
-                </span>
-              </div>
             </div>
           )}
         </section>

@@ -188,15 +188,15 @@ export function BrainViewer3D({
 
   if (variant === "hero") {
     const heroPositionMap: Record<BrainRegionId, string> = {
-      all: "sm:top-0 sm:left-2",
-      frontal: "sm:top-16 sm:left-0",
-      temporal: "sm:top-[45%] sm:left-0",
-      cerebellum: "sm:bottom-16 sm:left-2",
-      parietal: "sm:top-16 sm:right-0",
-      occipital: "sm:top-[45%] sm:right-0",
-      brainstem: "sm:bottom-16 sm:right-2",
-      limbic: "sm:bottom-2 sm:left-[16%]",
-      deep: "sm:bottom-2 sm:right-[14%]",
+      all: "sm:top-2 sm:left-[8%]",
+      frontal: "sm:top-[18%] sm:left-[7%]",
+      temporal: "sm:top-[44%] sm:left-[4%]",
+      cerebellum: "sm:bottom-[18%] sm:left-[8%]",
+      parietal: "sm:top-[18%] sm:right-[7%]",
+      occipital: "sm:top-[44%] sm:right-[4%]",
+      brainstem: "sm:bottom-[18%] sm:right-[8%]",
+      limbic: "sm:bottom-4 sm:left-[20%]",
+      deep: "sm:bottom-4 sm:right-[18%]",
     };
 
     return (
@@ -330,16 +330,6 @@ export function BrainViewer3D({
             })}
           </div>
         </div>
-
-        {/* Minimal floating 1-line hover/selection readout directly under stage (no box) */}
-        <p
-          aria-live="polite"
-          className="mt-1 min-h-4 text-center text-[11px] font-medium text-[#434a5d]"
-        >
-          {hoveredStructure
-            ? `Structure: ${hoveredStructure}`
-            : `${activeMeta.label} — ${activeMeta.functionSummary}`}
-        </p>
       </div>
     );
   }
