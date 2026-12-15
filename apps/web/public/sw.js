@@ -1,12 +1,14 @@
-const CACHE_VERSION = "caresense-pwa-v1";
+const CACHE_VERSION = "caresense-pwa-v2";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
-const PRECACHE_URLS = ["/offline.html", "/icons/icon-192x192.png"];
+const PRECACHE_URLS = ["/offline.html", "/icons/icon-192x192.png", "/icons/icon-512x512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -49,6 +51,7 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/brand/") ||
     url.pathname === "/manifest.webmanifest";
 
   if (!isStaticAsset) return;

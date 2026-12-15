@@ -2,28 +2,28 @@
 
 import * as React from "react";
 
+import { initPwaInstallListeners } from "@/lib/pwa-install";
+
 export function PwaRegister() {
   React.useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      !("serviceWorker" in navigator) ||
-      process.env.NODE_ENV === "test"
-    ) {
+    if (typeof window === "undefined" || process.env.NODE_ENV === "test") {
       return;
     }
 
-    const register = () => {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+    initPwaInstallListeners();
+
+    if (!("serviceWorker" in navigator)) {
+      return;
+    }
+
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/" })
+      .then((reg) => {
+        reg.update().catch(() => undefined);
+      })
+      .catch(() => {
         // Non-blocking: app continues normally if SW registration fails.
       });
-    };
-
-    if (document.readyState === "complete") {
-      register();
-    } else {
-      window.addEventListener("load", register, { once: true });
-      return () => window.removeEventListener("load", register);
-    }
   }, []);
 
   return null;

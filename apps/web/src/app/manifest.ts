@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "CARE-SENSE AI",
     short_name: "CARE-SENSE",
     description:
@@ -12,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     background_color: "#ffffff",
     theme_color: "#0d9488",
+    prefer_related_applications: false,
     categories: ["medical", "health"],
     icons: [
       {

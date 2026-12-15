@@ -1,36 +1,10 @@
 "use client";
 
-import * as React from "react";
 import { Check, Download } from "lucide-react";
 
 import { useToast } from "@/components/ui/toast";
+import { usePwaInstall } from "@/lib/pwa-install";
 import { cn } from "@/lib/utils";
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-}
-
-function subscribeStandalone(callback: () => void) {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-  const mq = window.matchMedia("(display-mode: standalone)");
-  mq.addEventListener("change", callback);
-  window.addEventListener("appinstalled", callback);
-  return () => {
-    mq.removeEventListener("change", callback);
-    window.removeEventListener("appinstalled", callback);
-  };
-}
-
-function getStandaloneSnapshot(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
 
 export function PwaInstallButton({
   variant = "navbar",
@@ -40,36 +14,7 @@ export function PwaInstallButton({
   className?: string;
 }) {
   const { pushToast } = useToast();
-  const [deferredPrompt, setDeferredPrompt] =
-    React.useState<BeforeInstallPromptEvent | null>(null);
-  const [installedOverride, setInstalledOverride] = React.useState(false);
-  const standalone = React.useSyncExternalStore(
-    subscribeStandalone,
-    getStandaloneSnapshot,
-    () => false
-  );
-  const installed = standalone || installedOverride;
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const handleBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-    };
-
-    const handleAppInstalled = () => {
-      setDeferredPrompt(null);
-      setInstalledOverride(true);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    window.addEventListener("appinstalled", handleAppInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
-  }, []);
+  const { installed, canPrompt, triggerInstall } = usePwaInstall();
 
   const handleInstall = async () => {
     if (installed) {
@@ -81,13 +26,8 @@ export function PwaInstallButton({
       return;
     }
 
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice.outcome === "accepted") {
-        setInstalledOverride(true);
-      }
-      setDeferredPrompt(null);
+    if (canPrompt) {
+      await triggerInstall();
       return;
     }
 
