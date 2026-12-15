@@ -284,11 +284,7 @@ export function AppShell({
         {tCommon("skipToMain")}
       </a>
 
-      <div className="print:hidden border-b bg-muted/60 px-4 py-1.5 text-center text-xs text-muted-foreground">
-        {tCommon("researchNotice")}
-      </div>
-
-      <div className="flex min-h-[calc(100vh-2rem)]">
+      <div className="flex min-h-screen">
         <motion.aside
           aria-label="Primary portal navigation"
           initial={false}
