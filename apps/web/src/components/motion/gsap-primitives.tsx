@@ -90,32 +90,38 @@ export function GsapScrollReveal({
 }) {
   const scopeRef = React.useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
-    () => {
-      const container = scopeRef.current;
-      if (!container) return;
-      const items = container.querySelectorAll(".gsap-reveal-item");
-      if (items.length === 0) return;
+  React.useEffect(() => {
+    const container = scopeRef.current;
+    if (!container || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(items, {
-          y: 18,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: container,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
-    },
-    { scope: scopeRef }
-  );
+    const items = Array.from(
+      container.querySelectorAll<HTMLElement>(".gsap-reveal-item")
+    );
+    if (items.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        gsap.fromTo(
+          items,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.05,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div ref={scopeRef} className={className}>

@@ -151,6 +151,23 @@ export function BrainViewer3D({
   );
   const [manual2D, setManual2D] = React.useState(false);
   const [contextLost, setContextLost] = React.useState(false);
+  const [isInViewport, setIsInViewport] = React.useState(true);
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          setIsInViewport(entries[0].isIntersecting);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const [resetSignal, setResetSignal] = React.useState(0);
   const [hoveredStructure, setHoveredStructure] = React.useState<string | null>(
     null
@@ -173,29 +190,30 @@ export function BrainViewer3D({
     const heroPositionMap: Record<BrainRegionId, string> = {
       all: "sm:top-0 sm:left-2",
       frontal: "sm:top-16 sm:left-0",
-      temporal: "sm:top-[45%] sm:-left-2",
+      temporal: "sm:top-[45%] sm:left-0",
       cerebellum: "sm:bottom-16 sm:left-2",
       parietal: "sm:top-16 sm:right-0",
-      occipital: "sm:top-[45%] sm:-right-2",
+      occipital: "sm:top-[45%] sm:right-0",
       brainstem: "sm:bottom-16 sm:right-2",
-      limbic: "sm:bottom-2 sm:left-[18%]",
+      limbic: "sm:bottom-2 sm:left-[16%]",
       deep: "sm:bottom-2 sm:right-[14%]",
     };
 
     return (
       <div
+        ref={containerRef}
         aria-label="Interactive 3D Allen Human Brain Atlas"
-        className={cn("relative w-full", className)}
+        className={cn("relative w-full overflow-hidden", className)}
       >
-        <div className="relative mx-auto flex flex-col items-center sm:block sm:h-[460px]">
+        <div className="relative mx-auto flex flex-col items-center sm:block sm:h-[420px] lg:h-[460px]">
           {/* Soft ambient halo + grounding shadow beneath the brain */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-12 rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(139,92,246,0.16),rgba(196,181,253,0.16)_46%,transparent_72%)] blur-2xl"
+            className="pointer-events-none absolute inset-10 rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(139,92,246,0.16),rgba(196,181,253,0.14)_48%,transparent_72%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-20 bottom-12 left-20 hidden h-7 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(109,40,217,0.24),transparent_72%)] blur-md sm:block"
+            className="pointer-events-none absolute right-20 bottom-12 left-20 hidden h-7 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(109,40,217,0.22),transparent_72%)] sm:block"
           />
 
           {/* Top-right floating action controls (Ghost Cortex / Pause / Reset / 2D) */}
@@ -207,10 +225,10 @@ export function BrainViewer3D({
                   onClick={() => setGhostCortex((g) => !g)}
                   aria-pressed={ghostCortex}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs backdrop-blur-md transition-colors",
+                    "rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs transition-colors",
                     ghostCortex
                       ? "border-[#12131a] bg-[#12131a] text-white"
-                      : "border-white/80 bg-white/65 text-[#1e2230] hover:bg-white"
+                      : "border-white/80 bg-white/85 text-[#1e2230] hover:bg-white"
                   )}
                 >
                   Ghost Cortex
@@ -219,7 +237,7 @@ export function BrainViewer3D({
                   type="button"
                   onClick={() => setAutoRotateToggle(!autoRotate)}
                   aria-pressed={autoRotate}
-                  className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white"
+                  className="rounded-full border border-white/80 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs transition-colors hover:bg-white"
                 >
                   {autoRotate ? "Pause" : "Spin"}
                 </button>
@@ -232,7 +250,7 @@ export function BrainViewer3D({
                 setGhostCortex(false);
                 setResetSignal((n) => n + 1);
               }}
-              className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white"
+              className="rounded-full border border-white/80 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs transition-colors hover:bg-white"
             >
               Reset
             </button>
@@ -240,14 +258,14 @@ export function BrainViewer3D({
               type="button"
               disabled={!webglReady || contextLost}
               onClick={() => setManual2D((v) => !v)}
-              className="rounded-full border border-white/80 bg-white/65 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs backdrop-blur-md transition-colors hover:bg-white disabled:opacity-50"
+              className="rounded-full border border-white/80 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-[#1e2230] shadow-xs transition-colors hover:bg-white disabled:opacity-50"
             >
               {show3D ? "2D" : "3D"}
             </button>
           </div>
 
           {/* 3D Canvas centered cleanly inside orbital stage */}
-          <div className="relative z-10 h-[300px] w-full sm:h-full">
+          <div className="relative z-10 h-[260px] w-full sm:h-full">
             {show3D ? (
               <LazyBrainCanvas
                 activeRegion={activeRegion}
@@ -257,6 +275,7 @@ export function BrainViewer3D({
                 transparentCanvas
                 lightingPreset="lavender"
                 viewportClassName="h-full w-full"
+                activeRender={isInViewport}
                 onSelectRegion={setActiveRegion}
                 onHoverStructure={setHoveredStructure}
                 onContextLost={() => setContextLost(true)}
@@ -293,11 +312,11 @@ export function BrainViewer3D({
                     }
                   }}
                   className={cn(
-                    "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs backdrop-blur-md transition-all sm:absolute",
+                    "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs transition-colors sm:absolute",
                     heroPositionMap[reg.id],
                     selected
                       ? "border-[#12131a] bg-[#12131a] text-white shadow-sm"
-                      : "border-white/85 bg-white/65 text-[#1e2230] hover:border-purple-300 hover:bg-white/95"
+                      : "border-white/85 bg-white/85 text-[#1e2230] hover:border-purple-300 hover:bg-white"
                   )}
                 >
                   <span

@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import {
   Activity,
   ArrowUpRight,
   Brain,
   Check,
   FileText,
-  Globe,
+  Menu,
   Mic,
   Minus,
   Plus,
@@ -20,6 +21,8 @@ import {
 
 import { BrainViewer3D } from "@/components/medical/brain-viewer-3d";
 import { GsapScrollReveal } from "@/components/motion/gsap-primitives";
+import { PwaInstallButton } from "@/components/pwa-install-button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -346,9 +349,10 @@ export function ReferenceLanding({
   const router = useRouter();
   const [openFaq, setOpenFaq] = React.useState<number>(0);
   const [quickPortal, setQuickPortal] = React.useState<string>("/doctor");
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-[#11131a]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#11131a]">
       {/* HERO BANNER — Luminous Ice-Blue to Orchid-Lavender Gradient */}
       <div
         className="relative overflow-hidden"
@@ -357,25 +361,30 @@ export function ReferenceLanding({
             "linear-gradient(135deg, #e7efff 0%, #dde6ff 36%, #f0d7ff 74%, #fae3ff 100%)",
         }}
       >
-        {/* Soft atmospheric highlights */}
+        {/* Soft atmospheric highlights (lightweight radial gradients, zero blur-3xl GPU thrashing) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-24 h-96 w-96 rounded-full bg-[#d8b4fe]/35 blur-3xl"
+          className="pointer-events-none absolute -top-28 -right-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(216,180,254,0.32),transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-96 rounded-full bg-[#bae6fd]/35 blur-3xl"
+          className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-80 rounded-full bg-[radial-gradient(circle,rgba(186,230,253,0.32),transparent_70%)]"
         />
 
         {/* Navbar integrated over hero gradient */}
-        <header className="relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <header className="relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
           <Link
             href="/"
             className="flex items-center gap-2.5 text-base font-bold tracking-tight text-[#11131a]"
           >
-            <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#12131a] text-white shadow-xs">
-              <Brain className="size-4" aria-hidden="true" />
-            </span>
+            <Image
+              src="/brand/caresense-mark.png"
+              alt="CARE-SENSE AI logo"
+              width={36}
+              height={36}
+              unoptimized
+              className="size-9 rounded-lg bg-white object-contain p-0.5 shadow-xs"
+            />
             <span>{brandName}</span>
           </Link>
 
@@ -400,50 +409,103 @@ export function ReferenceLanding({
             </a>
           </nav>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-full border border-[#12131a]/15 bg-white/60 px-2.5 py-1 text-[11px] font-medium text-[#1f2937] backdrop-blur-xs">
-              <Globe className="size-3" aria-hidden="true" />
-              <Link href="/" locale="en" className="hover:underline">
-                EN
-              </Link>
-              <span>/</span>
-              <Link href="/" locale="hi" className="hover:underline">
-                हिन्दी
-              </Link>
-              <span>/</span>
-              <Link href="/" locale="bn" className="hover:underline">
-                বাংলা
-              </Link>
-            </div>
-            <Link
-              href="/patient"
-              className="hidden h-9 items-center rounded-full border border-[#12131a]/25 bg-white/45 px-4 text-xs font-semibold text-[#11131a] transition-colors hover:bg-white sm:inline-flex"
-            >
-              {roleLabels.patient}
-            </Link>
+          <div className="flex items-center gap-2">
+            <PwaInstallButton variant="navbar" />
             <Link
               href="/doctor"
-              className="inline-flex h-9 items-center rounded-full bg-[#12131a] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#232533]"
+              className="hidden h-9 items-center rounded-full bg-[#12131a] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#232533] sm:inline-flex"
             >
               Open Workspace
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-[#12131a]/15 bg-white/80 text-[#11131a] transition-colors hover:bg-white md:hidden"
+            >
+              <Menu className="size-4" aria-hidden="true" />
+            </button>
           </div>
         </header>
+
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <SheetContent
+            side="right"
+            title={brandName}
+            description="Navigate sections or switch clinical domain"
+            closeLabel="Close"
+          >
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Sections
+                </p>
+                <nav aria-label="Mobile landing navigation" className="flex flex-col gap-1">
+                  {[
+                    { href: "#overview", label: "Overview" },
+                    { href: "#features", label: "Features" },
+                    { href: "#workflow", label: "How It Works" },
+                    { href: "#portals", label: "Portals" },
+                    { href: "#faq", label: "FAQ" },
+                  ].map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="space-y-2 border-t pt-4">
+                <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Choose Domain / Portal
+                </p>
+                <div className="grid gap-1.5">
+                  {[
+                    { href: "/doctor", label: roleLabels.doctor },
+                    { href: "/doctor/mri-lab", label: "Brain Tumour MRI Lab" },
+                    { href: "/patient", label: roleLabels.patient },
+                    { href: "/receptionist", label: roleLabels.receptionist },
+                    { href: "/admin", label: roleLabels.admin },
+                  ].map((portal) => (
+                    <Link
+                      key={portal.href}
+                      href={portal.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-10 items-center justify-between rounded-lg border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <span>{portal.label}</span>
+                      <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <PwaInstallButton variant="footer" className="w-full justify-center" />
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
 
         {/* Hero Split Grid */}
         <section
           aria-labelledby="hero-heading"
-          className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-6 pt-3 pb-10 lg:grid-cols-12 lg:py-8"
+          className="relative z-10 mx-auto grid max-w-6xl items-center gap-6 px-4 pt-2 pb-8 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:py-8"
         >
-          <div className="space-y-5 lg:col-span-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/65 px-3 py-1 text-[11px] font-semibold text-[#4c1d95] backdrop-blur-xs">
+          <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#4c1d95]">
               <Sparkles className="size-3.5 text-[#7c3aed]" aria-hidden="true" />
               <span>Hospital OS · Medical AI · Post-Op Recovery</span>
             </span>
 
             <h1
               id="hero-heading"
-              className="text-4xl font-semibold tracking-tight text-[#11131a] sm:text-5xl lg:leading-[1.08]"
+              className="text-3xl leading-tight font-semibold tracking-tight text-[#11131a] sm:text-4xl lg:text-5xl lg:leading-[1.08]"
             >
               AI for Understanding Clinical &amp; Brain Recovery
             </h1>
@@ -455,13 +517,13 @@ export function ReferenceLanding({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/doctor"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#12131a] px-6 text-sm font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#222533]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#12131a] px-6 text-sm font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#222533] sm:w-auto"
               >
                 <span>Open Clinical Workspace</span>
               </Link>
               <Link
                 href="/doctor/mri-lab"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#12131a]/30 bg-white/40 px-6 text-sm font-semibold text-[#11131a] backdrop-blur-xs transition-colors hover:bg-white/80"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#12131a]/30 bg-white/75 px-6 text-sm font-semibold text-[#11131a] transition-colors hover:bg-white sm:w-auto"
               >
                 <ScanSearch className="size-4" aria-hidden="true" />
                 <span>Launch MRI AI Lab</span>
@@ -469,7 +531,7 @@ export function ReferenceLanding({
             </div>
 
             <p className="text-[11px] text-[#525a70]">
-              Interactive right-hand 3D visualization uses the{" "}
+              Interactive 3D visualization uses the{" "}
               <span className="font-semibold text-[#11131a]">
                 Allen Human Reference Atlas (CC BY 4.0 · 283 structures)
               </span>{" "}
@@ -478,10 +540,10 @@ export function ReferenceLanding({
           </div>
 
           {/* Existing 3D Brain Model placed directly where reference brain sits */}
-          <div className="relative lg:col-span-7">
+          <div className="relative min-w-0 lg:col-span-7">
             <BrainViewer3D variant="hero" />
 
-            <div className="mt-3 flex items-center justify-end gap-3 text-xs text-[#3b4259]">
+            <div className="mt-3 flex items-center justify-center gap-3 text-xs text-[#3b4259] sm:justify-end">
               <div className="flex -space-x-2" aria-hidden="true">
                 {["DR", "AD", "RX", "PT"].map((tag) => (
                   <span
@@ -493,7 +555,7 @@ export function ReferenceLanding({
                 ))}
               </div>
               <span>
-                <strong className="font-semibold text-[#11131a]">4 Role Portals</strong> · EN / हिन्दी / বাংলা
+                <strong className="font-semibold text-[#11131a]">4 Role Portals</strong> · Unified Clinical OS
               </span>
             </div>
           </div>
@@ -933,7 +995,7 @@ export function ReferenceLanding({
                 </p>
               </div>
 
-              <div className="mt-8 space-y-2.5 rounded-xl border border-white/80 bg-white/75 p-4 text-xs backdrop-blur-xs">
+              <div className="mt-8 space-y-2.5 rounded-xl border border-white/80 bg-white/85 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
                   <span className="text-[#525a70]">3D Brain Atlas</span>
                   <span className="font-semibold text-[#11131a]">Allen HRA · CC BY 4.0</span>
@@ -999,21 +1061,29 @@ export function ReferenceLanding({
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-4">
               <div className="flex items-center gap-2.5 text-white">
-                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-white text-[#0a0b10]">
-                  <Brain className="size-4" aria-hidden="true" />
-                </span>
+                <Image
+                  src="/brand/caresense-mark.png"
+                  alt="CARE-SENSE AI logo"
+                  width={36}
+                  height={36}
+                  unoptimized
+                  className="size-9 rounded-lg bg-white object-contain p-0.5"
+                />
                 <span className="text-base font-bold tracking-tight">{brandName}</span>
               </div>
               <p className="max-w-xs text-xs leading-relaxed text-slate-400">
                 Hospital management, MRI decision-support governance, and continuous post-operative patient recovery in one multilingual ecosystem.
               </p>
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
                 <span className="rounded-full border border-slate-700 px-2.5 py-0.5">
                   Open Workspace Mode
                 </span>
                 <span className="rounded-full border border-slate-700 px-2.5 py-0.5">
                   EN / HI / BN
                 </span>
+              </div>
+              <div className="pt-1">
+                <PwaInstallButton variant="footer" />
               </div>
             </div>
 

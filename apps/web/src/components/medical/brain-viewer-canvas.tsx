@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -232,24 +232,23 @@ function AnatomicalBrainScene({
 
   return (
     <>
-      <ambientLight intensity={isLavender ? 0.22 : 0.45} />
+      <ambientLight intensity={isLavender ? 0.55 : 0.7} />
       <directionalLight
         position={[4, 6, 4]}
-        intensity={isLavender ? 1.5 : 1.15}
+        intensity={isLavender ? 1.35 : 1.1}
         color={isLavender ? "#ffffff" : "#fffaf5"}
       />
       <directionalLight
         position={[-4, -3, -3]}
-        intensity={isLavender ? 1.05 : 0.45}
+        intensity={isLavender ? 0.9 : 0.5}
         color={isLavender ? "#4338ca" : "#7dd3fc"}
       />
       {isLavender && (
         <>
-          <directionalLight position={[-3, 4, 2]} intensity={0.75} color="#38bdf8" />
-          <pointLight position={[0.15, 0, 0.35]} intensity={2.4} color="#fb923c" distance={4.2} />
+          <directionalLight position={[-3, 4, 2]} intensity={0.65} color="#38bdf8" />
+          <pointLight position={[0.15, 0, 0.35]} intensity={2.0} color="#fb923c" distance={4.2} />
         </>
       )}
-      <Environment preset="studio" environmentIntensity={isLavender ? 0.25 : 0.6} />
 
       <group ref={groupRef} onPointerMissed={() => onSelectRegion("all")}>
         <group position={brainParts.offset} scale={brainParts.fitScale}>
@@ -322,18 +321,13 @@ function AnatomicalBrainScene({
                   onSelectRegion(item.regionId);
                 }}
               >
-                <meshPhysicalMaterial
+                <meshStandardMaterial
                   key={isTransparent ? "transparent" : "opaque"}
                   color={color}
                   emissive={emissive}
                   emissiveIntensity={emissiveIntensity}
-                  roughness={isLavender ? 0.42 : 0.42}
-                  metalness={isLavender ? 0.06 : 0}
-                  clearcoat={isLavender ? 0.48 : 0.45}
-                  clearcoatRoughness={0.18}
-                  sheen={0.55}
-                  sheenRoughness={0.48}
-                  sheenColor={isLavender ? "#c4b5fd" : "#f8d7d3"}
+                  roughness={0.4}
+                  metalness={isLavender ? 0.08 : 0.04}
                   transparent={isTransparent}
                   opacity={opacity}
                   depthWrite={depthWrite}
@@ -365,6 +359,7 @@ export default function BrainViewerCanvas({
   transparentCanvas = false,
   lightingPreset = "clinical",
   viewportClassName,
+  activeRender = true,
   onSelectRegion,
   onHoverStructure,
   onContextLost,
@@ -376,6 +371,7 @@ export default function BrainViewerCanvas({
   transparentCanvas?: boolean;
   lightingPreset?: "clinical" | "lavender";
   viewportClassName?: string;
+  activeRender?: boolean;
   onSelectRegion: (id: BrainRegionId) => void;
   onHoverStructure: (name: string | null) => void;
   onContextLost: () => void;
@@ -402,10 +398,11 @@ export default function BrainViewerCanvas({
       className={viewportClassName ?? "h-[340px] w-full sm:h-[400px]"}
     >
       <Canvas
-        dpr={[1, 2]}
+        frameloop={activeRender ? "always" : "demand"}
+        dpr={[1, 1.5]}
         camera={{
-          position: lightingPreset === "lavender" ? [2.75, 1.15, 3.35] : [2.8, 1.35, 3.3],
-          fov: 40,
+          position: lightingPreset === "lavender" ? [2.85, 1.15, 3.45] : [2.8, 1.35, 3.3],
+          fov: 42,
         }}
         gl={{
           antialias: true,

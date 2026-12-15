@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -33,6 +34,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 
 import { CommandPalette } from "@/components/layout/command-palette";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 import { type ThemePalette, useTheme } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -274,7 +276,7 @@ export function AppShell({
   const notifications = notifQuery.data?.items ?? [];
 
   return (
-    <div className="min-h-screen bg-background bg-clinical-atmosphere text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-background bg-clinical-atmosphere text-foreground">
       <a
         href="#main-content"
         className="print:hidden sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
@@ -295,19 +297,30 @@ export function AppShell({
           className="print:hidden hidden shrink-0 flex-col overflow-hidden border-r bg-sidebar text-sidebar-foreground md:flex"
         >
           <div className="flex h-16 items-center justify-between gap-2 border-b px-3.5">
-            {!collapsed && (
-              <div className="min-w-0">
-                <Link
-                  href="/"
-                  className="block truncate font-semibold tracking-tight whitespace-nowrap"
-                >
-                  {tCommon("brandName")}
-                </Link>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground whitespace-nowrap">
-                  {tRoles(role)}
-                </p>
-              </div>
-            )}
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight"
+              title={tCommon("brandName")}
+            >
+              <Image
+                src="/brand/caresense-mark.png"
+                alt="CARE-SENSE AI logo"
+                width={32}
+                height={32}
+                unoptimized
+                className="size-8 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-xs"
+              />
+              {!collapsed && (
+                <div className="min-w-0">
+                  <span className="block truncate whitespace-nowrap">
+                    {tCommon("brandName")}
+                  </span>
+                  <p className="mt-0.5 truncate text-xs font-normal text-muted-foreground whitespace-nowrap">
+                    {tRoles(role)}
+                  </p>
+                </div>
+              )}
+            </Link>
             <Button
               type="button"
               variant="ghost"
@@ -424,89 +437,199 @@ export function AppShell({
             description={tRoles(role)}
             closeLabel={tCommon("close")}
           >
-            <nav className="space-y-4">
-              {navGroups.map((group) => (
-                <div key={group.id} className="space-y-1">
-                  <p className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    {group.title}
-                  </p>
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.key}
-                        href={item.href}
-                        onClick={() => setMobileNavOpen(false)}
-                        className={cn(
-                          "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                          isActive
-                            ? "bg-accent text-accent-foreground"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                        )}
-                      >
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span>{tNav(item.key)}</span>
-                      </Link>
-                    );
-                  })}
+            <div className="space-y-5">
+              {/* Mobile Domain / Portal Switcher */}
+              <div className="space-y-2">
+                <p className="px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Workspace Domain
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["doctor", "patient", "receptionist", "admin"] as UserRole[]).map(
+                    (r) => {
+                      const active = r === role;
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => {
+                            setMobileNavOpen(false);
+                            router.push(`/${r}`);
+                          }}
+                          className={cn(
+                            "flex min-h-10 items-center justify-center rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                              : "bg-muted/40 text-foreground hover:bg-muted"
+                          )}
+                        >
+                          <span className="truncate">{tRoles(r)}</span>
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
-              ))}
-            </nav>
-            <div className="mt-6 border-t pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="touch"
-                className="w-full justify-start border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/50"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  setEmergencyOpen(true);
-                }}
-              >
-                <PhoneCall className="size-4" aria-hidden="true" />
-                <span>{tCommon("emergencyButton")}</span>
-              </Button>
+              </div>
+
+              <nav className="space-y-4">
+                {navGroups.map((group) => (
+                  <div key={group.id} className="space-y-1">
+                    <p className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      {group.title}
+                    </p>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.key}
+                          href={item.href}
+                          onClick={() => setMobileNavOpen(false)}
+                          className={cn(
+                            "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                            isActive
+                              ? "bg-accent text-accent-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0" aria-hidden="true" />
+                          <span>{tNav(item.key)}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+              </nav>
+
+              {/* Mobile Preferences: Language, Theme, Install & Emergency */}
+              <div className="space-y-3 border-t pt-4">
+                <div className="space-y-1.5">
+                  <p className="px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {tCommon("language")}
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(Object.keys(LOCALE_LABELS) as SupportedLocale[]).map(
+                      (loc) => (
+                        <button
+                          key={loc}
+                          type="button"
+                          onClick={() => {
+                            setMobileNavOpen(false);
+                            router.replace(pathname, { locale: loc });
+                          }}
+                          className={cn(
+                            "min-h-9 rounded-md border px-2 text-xs font-medium transition-colors",
+                            locale === loc
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "bg-background text-muted-foreground hover:bg-muted"
+                          )}
+                        >
+                          {LOCALE_LABELS[loc]}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-9 flex-1 justify-start gap-2"
+                    onClick={() =>
+                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                    }
+                  >
+                    {mounted && resolvedTheme === "dark" ? (
+                      <Sun className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Moon className="size-4" aria-hidden="true" />
+                    )}
+                    <span>{tCommon("theme")}</span>
+                  </Button>
+                  <PwaInstallButton variant="footer" />
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="touch"
+                  className="w-full justify-start border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/50"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setEmergencyOpen(true);
+                  }}
+                >
+                  <PhoneCall className="size-4" aria-hidden="true" />
+                  <span>{tCommon("emergencyButton")}</span>
+                </Button>
+              </div>
             </div>
           </SheetContent>
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="print:hidden sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-2.5 backdrop-blur-xs sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <header className="print:hidden sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b bg-card/95 px-3 backdrop-blur-xs sm:h-16 sm:px-6">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="md:hidden"
+                className="size-9 shrink-0 md:hidden"
                 aria-label="Open navigation menu"
                 onClick={() => setMobileNavOpen(true)}
               >
-                <Menu />
+                <Menu className="size-4" />
               </Button>
 
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+              <Link
+                href="/"
+                className="shrink-0 md:hidden"
+                aria-label={tCommon("brandName")}
+              >
+                <Image
+                  src="/brand/caresense-mark.png"
+                  alt="CARE-SENSE AI"
+                  width={28}
+                  height={28}
+                  unoptimized
+                  className="size-7 rounded-md bg-white object-contain p-0.5 shadow-xs"
+                />
+              </Link>
+
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs">
                 <Link
                   href="/"
-                  className="hidden font-semibold text-foreground hover:text-primary sm:inline"
+                  className="hidden items-center gap-1.5 font-semibold text-foreground hover:text-primary sm:inline-flex"
                 >
-                  {tCommon("brandName")}
+                  <Image
+                    src="/brand/caresense-mark.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={20}
+                    height={20}
+                    unoptimized
+                    className="size-5 rounded bg-white object-contain p-0.5"
+                  />
+                  <span>{tCommon("brandName")}</span>
                 </Link>
                 <ChevronRight
-                  className="hidden size-3.5 text-muted-foreground sm:inline"
+                  className="hidden size-3.5 shrink-0 text-muted-foreground sm:inline"
                   aria-hidden="true"
                 />
-                <span className="font-medium text-muted-foreground">
+                <span className="truncate font-medium text-muted-foreground">
                   {tRoles(role)}
-                  {userName ? ` · ${userName}` : ""}
+                  {userName ? (
+                    <span className="hidden sm:inline">{` · ${userName}`}</span>
+                  ) : null}
                 </span>
                 {activeItem && (
                   <>
                     <ChevronRight
-                      className="size-3.5 text-muted-foreground"
+                      className="size-3.5 shrink-0 text-muted-foreground"
                       aria-hidden="true"
                     />
-                    <span className="font-semibold text-foreground">
+                    <span className="truncate font-semibold text-foreground">
                       {tNav(activeItem.key)}
                     </span>
                   </>
@@ -514,7 +637,7 @@ export function AppShell({
               </nav>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <span
                 className="hidden text-xs text-muted-foreground tabular-nums lg:inline"
                 suppressHydrationWarning
@@ -529,7 +652,7 @@ export function AppShell({
                   size="sm"
                   aria-label="Quick search and navigation"
                   onClick={() => setCommandOpen(true)}
-                  className="min-h-9 gap-2 text-xs text-muted-foreground"
+                  className="h-9 gap-2 px-2.5 text-xs text-muted-foreground"
                 >
                   <Search className="size-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Search</span>
@@ -550,7 +673,7 @@ export function AppShell({
                   router.push(`/${nextRole}`);
                 }}
                 className={cn(
-                  "h-9 rounded-md border bg-background px-2.5 text-xs font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring",
+                  "hidden h-9 rounded-md border bg-background px-2.5 text-xs font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring md:block",
                   role === "patient" && "text-muted-foreground"
                 )}
               >
@@ -563,7 +686,7 @@ export function AppShell({
               <label className="sr-only" htmlFor="locale-switcher">
                 {tCommon("language")}
               </label>
-              <div className="flex items-center gap-1 rounded-md border bg-background px-2">
+              <div className="hidden items-center gap-1 rounded-md border bg-background px-2 md:flex">
                 <Globe
                   className="size-3.5 text-muted-foreground"
                   aria-hidden="true"
@@ -592,7 +715,7 @@ export function AppShell({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-9"
+                className="h-9 gap-1.5 px-2.5"
                 aria-label={`Notifications (${unreadCount} unread)`}
                 onClick={() => setNotifOpen(true)}
               >
@@ -603,7 +726,7 @@ export function AppShell({
               <label className="sr-only" htmlFor="palette-switcher">
                 Design theme palette
               </label>
-              <div className="hidden items-center gap-1 rounded-md border bg-background px-2 sm:flex">
+              <div className="hidden items-center gap-1 rounded-md border bg-background px-2 lg:flex">
                 <Palette
                   className="size-3.5 text-primary"
                   aria-hidden="true"
@@ -627,7 +750,7 @@ export function AppShell({
                 type="button"
                 variant="outline"
                 size="icon"
-                className="size-9"
+                className="hidden size-9 sm:inline-flex"
                 aria-label={tCommon("theme")}
                 onClick={() =>
                   setTheme(resolvedTheme === "dark" ? "light" : "dark")
@@ -641,21 +764,10 @@ export function AppShell({
                   <Moon aria-hidden="true" />
                 )}
               </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-9 md:hidden"
-                aria-label={tCommon("emergencyButton")}
-                onClick={() => setEmergencyOpen(true)}
-              >
-                <PhoneCall className="size-4" aria-hidden="true" />
-              </Button>
             </div>
           </header>
 
-          <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          <main id="main-content" className="mx-auto w-full max-w-7xl min-w-0 flex-1 p-3 sm:p-6">
             {children}
           </main>
         </div>

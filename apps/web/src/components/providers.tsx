@@ -4,6 +4,7 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 
+import { PwaRegister } from "@/components/pwa-register";
 import { ToastProvider } from "@/components/ui/toast";
 
 export type Theme = "light" | "dark" | "system";
@@ -152,6 +153,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeContext.Provider value={themeValue}>
         <MotionConfig reducedMotion="user">
+          <PwaRegister />
           <ToastProvider>{children}</ToastProvider>
         </MotionConfig>
       </ThemeContext.Provider>
