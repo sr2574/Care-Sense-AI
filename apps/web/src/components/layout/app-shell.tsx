@@ -304,7 +304,7 @@ export function AppShell({
                 width={32}
                 height={32}
                 unoptimized
-                className="size-8 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-xs"
+                className="size-8 shrink-0 rounded-lg object-cover shadow-xs"
               />
               {!collapsed && (
                 <div className="min-w-0">
@@ -589,7 +589,7 @@ export function AppShell({
                   width={28}
                   height={28}
                   unoptimized
-                  className="size-7 rounded-md bg-white object-contain p-0.5 shadow-xs"
+                  className="size-7 rounded-md object-cover shadow-xs"
                 />
               </Link>
 
@@ -605,7 +605,7 @@ export function AppShell({
                     width={20}
                     height={20}
                     unoptimized
-                    className="size-5 rounded bg-white object-contain p-0.5"
+                    className="size-5 rounded object-cover"
                   />
                   <span>{tCommon("brandName")}</span>
                 </Link>

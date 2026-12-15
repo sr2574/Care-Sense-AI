@@ -383,7 +383,7 @@ export function ReferenceLanding({
               width={36}
               height={36}
               unoptimized
-              className="size-9 rounded-lg bg-white object-contain p-0.5 shadow-xs"
+              className="size-9 rounded-lg object-cover shadow-xs"
             />
             <span>{brandName}</span>
           </Link>
@@ -1067,7 +1067,7 @@ export function ReferenceLanding({
                   width={36}
                   height={36}
                   unoptimized
-                  className="size-9 rounded-lg bg-white object-contain p-0.5"
+                  className="size-9 rounded-lg object-cover"
                 />
                 <span className="text-base font-bold tracking-tight">{brandName}</span>
               </div>
