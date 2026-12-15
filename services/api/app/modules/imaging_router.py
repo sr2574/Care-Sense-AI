@@ -2,12 +2,13 @@ import asyncio
 import hashlib
 import io
 import json
+import logging
 import os
 import tempfile
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -35,7 +36,10 @@ from app.models.foundation import AccessLog, User
 from app.models.hms import Doctor, Patient
 from app.modules.mri_ai_evaluator import evaluate_mri_with_gemini
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Brain Tumour AI Lab"])
+
+_TRANSIENT_ML_STATUS_CODES = {502, 503, 504}
 
 PRIVATE_STORAGE_DIR = Path(
     os.getenv(
@@ -154,22 +158,84 @@ async def _run_local_ml_fallback(image_path: Path) -> dict[str, object] | None:
         return None
 
 
+def _resolve_ml_client_config() -> tuple[str, dict[str, str], bool, float, float, int]:
+    settings = get_settings()
+    base_url = (os.getenv("ML_SERVICE_URL") or settings.ml_service_url).strip()
+    modal_key = (
+        os.getenv("ML_MODAL_KEY")
+        or settings.ml_modal_key
+        or os.getenv("MODAL_KEY")
+        or ""
+    ).strip()
+    modal_secret = (
+        os.getenv("ML_MODAL_SECRET")
+        or settings.ml_modal_secret
+        or os.getenv("MODAL_SECRET")
+        or ""
+    ).strip()
+    headers = {"Modal-Key": modal_key, "Modal-Secret": modal_secret} if (modal_key and modal_secret) else {}
+    hostname = (urlparse(base_url).hostname or "").lower()
+    is_local = hostname in {"127.0.0.1", "localhost", "ml"}
+    req_timeout = float(os.getenv("ML_REQUEST_TIMEOUT_SECONDS") or settings.ml_request_timeout_seconds)
+    health_timeout = float(os.getenv("ML_HEALTH_TIMEOUT_SECONDS") or settings.ml_health_timeout_seconds)
+    retries = int(os.getenv("ML_COLD_START_RETRIES") or settings.ml_cold_start_retries)
+    return base_url, headers, is_local, req_timeout, health_timeout, max(0, retries)
+
+
 @router.get("/models/runtime-health")
 async def get_ml_runtime_health(
     _user: User = Depends(require_roles("admin", "doctor")),
 ) -> dict[str, object]:
-    """Probes the internal `ml` service over Vercel's ML_SERVICE_URL binding (or local fallback)."""
-    base_url = os.getenv("ML_SERVICE_URL") or get_settings().ml_service_url
-    target = urljoin(base_url.rstrip("/") + "/", "health")
+    """Probes the configured ML service (/ready, falling back to /health) using Modal proxy auth when set."""
+    base_url, auth_headers, _is_local, _req_timeout, health_timeout, _retries = _resolve_ml_client_config()
+    ready_url = urljoin(base_url.rstrip("/") + "/", "ready")
+    health_url = urljoin(base_url.rstrip("/") + "/", "health")
+    timeout = httpx.Timeout(connect=10.0, read=health_timeout, write=10.0, pool=10.0)
     try:
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            resp = await client.get(target)
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.get(ready_url, headers=auth_headers)
+            target = ready_url
+            if resp.status_code == 404:
+                resp = await client.get(health_url, headers=auth_headers)
+                target = health_url
         if resp.status_code == 200:
             payload = resp.json()
-            return {"reachable": True, "target": target, "ml": payload}
-        return {"reachable": False, "target": target, "status_code": resp.status_code}
+            return {
+                "reachable": True,
+                "ready": bool(payload.get("ready", True)),
+                "target": target,
+                "auth_configured": bool(auth_headers),
+                "ml": payload,
+            }
+        if resp.status_code in {401, 403}:
+            return {
+                "reachable": True,
+                "ready": False,
+                "target": target,
+                "auth_configured": bool(auth_headers),
+                "status_code": resp.status_code,
+                "reason": "Modal proxy authentication failed. Verify ML_MODAL_KEY and ML_MODAL_SECRET.",
+            }
+        try:
+            payload = resp.json()
+        except ValueError:
+            payload = None
+        return {
+            "reachable": True,
+            "ready": False,
+            "target": target,
+            "auth_configured": bool(auth_headers),
+            "status_code": resp.status_code,
+            "ml": payload,
+        }
     except httpx.HTTPError as exc:
-        return {"reachable": False, "target": target, "reason": str(exc)}
+        return {
+            "reachable": False,
+            "ready": False,
+            "target": ready_url,
+            "auth_configured": bool(auth_headers),
+            "reason": type(exc).__name__,
+        }
 
 
 @router.get("/models")
@@ -551,38 +617,76 @@ async def create_inference_job(
     db.add(job)
     await db.flush()
 
-    base_url = os.getenv("ML_SERVICE_URL") or get_settings().ml_service_url
+    base_url, auth_headers, is_local, req_timeout, _health_timeout, retries = _resolve_ml_client_config()
     predict_url = urljoin(base_url.rstrip("/") + "/", "predict")
     ext = "png" if img_file.mime_type == "image/png" else "jpg"
+    timeout = httpx.Timeout(connect=15.0, read=req_timeout, write=30.0, pool=10.0)
 
-    try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            ml_resp = await client.post(
-                predict_url,
-                files={"file": (f"mri_slice.{ext}", img_bytes, img_file.mime_type)},
-            )
-    except httpx.HTTPError as exc:
+    ml_resp: httpx.Response | None = None
+    ml_data_local: dict[str, object] | None = None
+    last_exc: Exception | None = None
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        for attempt in range(retries + 1):
+            try:
+                ml_resp = await client.post(
+                    predict_url,
+                    files={"file": (f"mri_slice.{ext}", img_bytes, img_file.mime_type)},
+                    headers=auth_headers,
+                )
+            except httpx.HTTPError as exc:
+                last_exc = exc
+                ml_resp = None
+                if attempt < retries:
+                    await asyncio.sleep(min(1.5 * (attempt + 1), 4.0))
+                    continue
+                break
+
+            if ml_resp.status_code == 200:
+                break
+
+            if ml_resp.status_code in _TRANSIENT_ML_STATUS_CODES and attempt < retries:
+                should_retry = True
+                try:
+                    err_body = ml_resp.json()
+                    if isinstance(err_body, dict) and err_body.get("detail", {}).get("code") == "MODEL_NOT_READY":
+                        should_retry = False
+                except ValueError:
+                    pass
+                if should_retry:
+                    await asyncio.sleep(min(1.5 * (attempt + 1), 4.0))
+                    continue
+            break
+
+    if ml_resp is None and is_local:
         ml_data_local = await _run_local_ml_fallback(img_path)
-        if ml_data_local is None:
-            job.status = "failed"
-            job.error_message = (
-                f"ML inference service unreachable ({type(exc).__name__}). Ensure services/ml is running."
-            )
-            job.completed_at = datetime.now(UTC)
-            await db.commit()
-            return {
-                "id": job.id,
-                "status": job.status,
-                "error_message": job.error_message,
-                "disclaimer": PRELIMINARY_DISCLAIMER,
-            }
-        ml_resp = None
-    else:
-        ml_data_local = None
+
+    if ml_resp is None and ml_data_local is None:
+        err_kind = type(last_exc).__name__ if last_exc is not None else "ConnectionError"
+        logger.warning("ML inference request failed: url=%s error=%s", predict_url, err_kind)
+        job.status = "failed"
+        job.error_message = (
+            f"ML inference service unreachable or timed out during cold start ({err_kind}). "
+            "Verify ML_SERVICE_URL and Modal deployment status, then retry."
+        )
+        job.completed_at = datetime.now(UTC)
+        await db.commit()
+        return {
+            "id": job.id,
+            "status": job.status,
+            "error_message": job.error_message,
+            "disclaimer": PRELIMINARY_DISCLAIMER,
+        }
 
     if ml_resp is not None and ml_resp.status_code != 200:
         job.status = "failed"
-        job.error_message = f"ML service returned HTTP {ml_resp.status_code}: {ml_resp.text[:240]}"
+        if ml_resp.status_code in {401, 403}:
+            job.error_message = (
+                "ML service rejected proxy authentication credentials (HTTP "
+                f"{ml_resp.status_code}). Verify ML_MODAL_KEY and ML_MODAL_SECRET."
+            )
+        else:
+            job.error_message = f"ML service returned HTTP {ml_resp.status_code}: {ml_resp.text[:240]}"
         job.completed_at = datetime.now(UTC)
         await db.commit()
         return {

@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     account_lockout_minutes: int = 15
 
     ml_service_url: str = "http://127.0.0.1:8001"
+    ml_modal_key: str = ""
+    ml_modal_secret: str = ""
+    ml_request_timeout_seconds: float = 90.0
+    ml_health_timeout_seconds: float = 15.0
+    ml_cold_start_retries: int = 2
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     s3_endpoint_url: str = "http://localhost:9000"

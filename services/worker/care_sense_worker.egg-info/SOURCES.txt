@@ -1,0 +1,7 @@
+pyproject.toml
+app/celery_app.py
+care_sense_worker.egg-info/PKG-INFO
+care_sense_worker.egg-info/SOURCES.txt
+care_sense_worker.egg-info/dependency_links.txt
+care_sense_worker.egg-info/requires.txt
+care_sense_worker.egg-info/top_level.txt

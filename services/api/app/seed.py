@@ -235,7 +235,7 @@ async def seed_foundation(db: AsyncSession, demo_password: str | None = None) ->
     trained_sha: str | None = os.getenv("TRAINED_CLASSIFIER_SHA256") or None
     if trained_sha is None and manifest_path.exists():
         try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
             trained_sha = manifest.get("tumor_classifier_sha256")
         except (OSError, ValueError):
             trained_sha = None

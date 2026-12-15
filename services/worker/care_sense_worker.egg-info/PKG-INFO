@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: care-sense-worker
+Version: 0.1.0
+Summary: CARE-SENSE AI Background Automation Worker
+Requires-Python: >=3.12
+Requires-Dist: celery[redis]>=5.4.0
+Requires-Dist: pydantic-settings>=2.6.0

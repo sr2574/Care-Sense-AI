@@ -1,16 +1,6 @@
 services:
-  - type: web
-    name: care-sense-ml
-    runtime: python
-    rootDir: services/ml
-    buildCommand: pip install --upgrade pip && pip install .
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
-    plan: free
-    region: oregon
-    healthCheckPath: /health
-    envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.8"
+  # Brain Tumour ML runs independently on Modal (see services/ml/modal_app.py and docs/DEPLOYMENT.md)
+  # because PyTorch + EfficientNet-B3 + 2D U-Net weights exceed Render Free Tier's 512 MB RAM limit.
 
   - type: web
     name: care-sense-api
@@ -33,10 +23,17 @@ services:
       - key: AUTO_SEED_DEMO
         value: "true"
       - key: ML_SERVICE_URL
-        fromService:
-          type: web
-          name: care-sense-ml
-          envVarKey: RENDER_EXTERNAL_URL
+        sync: false
+      - key: ML_MODAL_KEY
+        sync: false
+      - key: ML_MODAL_SECRET
+        sync: false
+      - key: ML_REQUEST_TIMEOUT_SECONDS
+        value: "90"
+      - key: ML_HEALTH_TIMEOUT_SECONDS
+        value: "15"
+      - key: ML_COLD_START_RETRIES
+        value: "2"
 
   - type: web
     name: care-sense-web

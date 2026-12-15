@@ -38,6 +38,8 @@ TYPE_TEXT = {
 }
 UNET_SIZE = 192
 DEFAULT_THRESHOLD = 0.35
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+Image.MAX_IMAGE_PIXELS = 25_000_000  # Decompression-bomb guard
 
 
 if TORCH_AVAILABLE:
@@ -157,6 +159,7 @@ class BrainTumorPyTorchAdapter:
         classifier_path = self.artifacts_dir / "tumor_classifier.pt"
         unet_path = self.artifacts_dir / "tumor_segmentation_unet.pt"
         threshold_path = self.artifacts_dir / "threshold.json"
+        manifest_path = self.artifacts_dir / "manifest.json"
 
         if not classifier_path.exists():
             self.loaded = None
@@ -166,13 +169,26 @@ class BrainTumorPyTorchAdapter:
         threshold = DEFAULT_THRESHOLD
         if threshold_path.exists():
             try:
-                threshold_data = json.loads(threshold_path.read_text(encoding="utf-8"))
+                threshold_data = json.loads(threshold_path.read_text(encoding="utf-8-sig"))
                 threshold = float(threshold_data.get("threshold", DEFAULT_THRESHOLD))
             except (OSError, ValueError, TypeError):
                 threshold = DEFAULT_THRESHOLD
 
+        expected_clf_sha: str | None = None
+        expected_unet_sha: str | None = None
+        if manifest_path.exists():
+            try:
+                manifest_data = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+                expected_clf_sha = manifest_data.get("tumor_classifier_sha256")
+                expected_unet_sha = manifest_data.get("tumor_segmentation_unet_sha256")
+                if "segmentation_threshold" in manifest_data and not threshold_path.exists():
+                    threshold = float(manifest_data["segmentation_threshold"])
+            except (OSError, ValueError, TypeError):
+                expected_clf_sha = None
+                expected_unet_sha = None
+
         try:
-            clf_sha = sha256_file(classifier_path)
+            clf_sha = expected_clf_sha or sha256_file(classifier_path)
             cfg = ModelVersionConfig(
                 slug="brain-tumour-mri-classifier",
                 version="1.0.0-efficientnet-b3-unet",
@@ -182,7 +198,13 @@ class BrainTumorPyTorchAdapter:
                 class_mapping={i: name for i, name in enumerate(DEFAULT_CLASS_NAMES)},
                 expected_sha256=clf_sha,
             )
-            self.load(classifier_path, cfg, unet_path=unet_path if unet_path.exists() else None, threshold=threshold)
+            self.load(
+                classifier_path,
+                cfg,
+                unet_path=unet_path if unet_path.exists() else None,
+                threshold=threshold,
+                expected_unet_sha256=expected_unet_sha,
+            )
         except Exception as exc:  # pragma: no cover - defensive runtime guard
             self.loaded = None
             self.load_error = str(exc)
@@ -194,6 +216,7 @@ class BrainTumorPyTorchAdapter:
         *,
         unet_path: Path | None = None,
         threshold: float = DEFAULT_THRESHOLD,
+        expected_unet_sha256: str | None = None,
     ) -> None:
         if not TORCH_AVAILABLE:
             raise RuntimeError("PyTorch runtime is not installed in this slim serverless deployment.")
@@ -214,10 +237,12 @@ class BrainTumorPyTorchAdapter:
         unet: nn.Module | None = None
         unet_sha: str | None = None
         if unet_path is not None and unet_path.exists():
+            unet_sha = sha256_file(unet_path)
+            if expected_unet_sha256 and unet_sha != expected_unet_sha256:
+                raise ValueError("Segmentation U-Net SHA-256 checksum mismatch.")
             unet_ckpt = torch.load(unet_path, map_location=self.device, weights_only=False)
             unet = UNet(base=int(unet_ckpt.get("base", 24))).to(self.device).eval()
             unet.load_state_dict(unet_ckpt["model_state"])
-            unet_sha = sha256_file(unet_path)
 
         self.config = config
         self.loaded = LoadedArtifacts(
@@ -237,7 +262,11 @@ class BrainTumorPyTorchAdapter:
                 status="blocked_missing_artifact",
                 reason=self.load_error or "Trained model weights have not been loaded.",
             )
-        models_desc = "EfficientNet-B3 classifier + 2D U-Net segmentation" if self.loaded.unet else "EfficientNet-B3 classifier"
+        models_desc = (
+            "EfficientNet-B3 classifier + 2D U-Net segmentation"
+            if self.loaded.unet
+            else "EfficientNet-B3 classifier"
+        )
         return AdapterHealth(
             ready=True,
             status="active",
@@ -245,8 +274,12 @@ class BrainTumorPyTorchAdapter:
         )
 
     def validate_input(self, image_bytes: bytes) -> Image.Image:
-        if not image_bytes:
-            raise ValueError("Empty image payload.")
+        if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
+            raise ValueError("MRI image payload must be between 1 byte and 10 MB.")
+        is_png = image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+        is_jpeg = image_bytes.startswith(b"\xff\xd8\xff")
+        if not (is_png or is_jpeg):
+            raise ValueError("Only verified PNG or JPEG 2D MRI images are supported.")
         try:
             with Image.open(io.BytesIO(image_bytes)) as img:
                 img.verify()

@@ -297,3 +297,125 @@ async def test_automation_analytics_and_fhir_bundle(client: AsyncClient) -> None
     assert fhir.status_code == 200
     assert fhir.json()["resourceType"] == "Bundle"
     assert fhir.json()["entry"][0]["resource"]["resourceType"] == "Patient"
+
+
+async def test_modal_proxy_auth_cold_start_retry_and_runtime_health(
+    client: AsyncClient,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("ML_SERVICE_URL", "https://demo-ws--care-sense-ml-web-app.modal.run")
+    monkeypatch.setenv("ML_MODAL_KEY", "wk-test-key")
+    monkeypatch.setenv("ML_MODAL_SECRET", "ws-test-secret")
+    monkeypatch.setenv("ML_COLD_START_RETRIES", "2")
+
+    seen_health_headers: dict[str, str] = {}
+    orig_get = httpx.AsyncClient.get
+
+    async def fake_get(self, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+        url_str = str(url)
+        if "modal.run" not in url_str:
+            return await orig_get(self, url, *args, **kwargs)
+        seen_health_headers.update(kwargs.get("headers") or {})
+        req = httpx.Request("GET", url_str)
+        return httpx.Response(
+            200,
+            request=req,
+            json={"service": "care-sense-ml", "ready": True, "status": "active"},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", fake_get)
+    health_res = await client.get("/api/v1/models/runtime-health", headers=_role("doctor"))
+    assert health_res.status_code == 200
+    health_body = health_res.json()
+    assert health_body["reachable"] is True
+    assert health_body["ready"] is True
+    assert health_body["auth_configured"] is True
+    assert seen_health_headers.get("Modal-Key") == "wk-test-key"
+    assert seen_health_headers.get("Modal-Secret") == "ws-test-secret"
+
+    patients = (await client.get("/api/v1/patients", headers=_role("doctor"))).json()
+    patient_id = patients[0]["id"]
+    buf = io.BytesIO()
+    Image.new("L", (128, 128), color=95).save(buf, format="PNG")
+    upload = await client.post(
+        "/api/v1/imaging/studies",
+        headers=_role("doctor"),
+        data={"patient_id": patient_id, "clinical_indication": "Modal cold-start retry test"},
+        files={"file": ("mri_modal.png", buf.getvalue(), "image/png")},
+    )
+    assert upload.status_code == 201
+    study_id = upload.json()["study_id"]
+    file_id = upload.json()["file_id"]
+
+    models = (await client.get("/api/v1/models", headers=_role("doctor"))).json()
+    active_mv_id = [v for v in models[0]["versions"] if v["status"] == "active"][0]["id"]
+
+    predict_attempts = {"count": 0}
+    seen_predict_headers: dict[str, str] = {}
+    orig_post = httpx.AsyncClient.post
+
+    async def fake_post(self, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+        url_str = str(url)
+        if "modal.run" not in url_str:
+            return await orig_post(self, url, *args, **kwargs)
+        predict_attempts["count"] += 1
+        seen_predict_headers.update(kwargs.get("headers") or {})
+        req = httpx.Request("POST", url_str)
+        if predict_attempts["count"] == 1:
+            return httpx.Response(503, request=req, text="container warming")
+        return httpx.Response(
+            200,
+            request=req,
+            json={
+                "predicted_class": "meningioma",
+                "display_label": "MENINGIOMA",
+                "confidence": 0.87,
+                "probabilities": {
+                    "glioma": 0.06,
+                    "meningioma": 0.87,
+                    "no_tumor": 0.03,
+                    "pituitary": 0.04,
+                },
+                "tumor_detected": True,
+                "mask_positive": False,
+                "conflict_detected": False,
+                "tumor_area_px": 0,
+                "estimated_volume_cm3": 0.0,
+                "segmentation_threshold": 0.35,
+                "uncertainty_note": "Preliminary decision support only.",
+                "overlay_png_base64": None,
+                "model_metadata": {"classifier": "EfficientNet-B3 (4-class TTA)"},
+            },
+        )
+
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+
+    job_resp = await client.post(
+        "/api/v1/inference/jobs",
+        headers=_role("doctor"),
+        json={"study_id": study_id, "file_id": file_id, "model_version_id": active_mv_id},
+    )
+    assert job_resp.status_code == 201
+    assert predict_attempts["count"] == 2
+    assert seen_predict_headers.get("Modal-Key") == "wk-test-key"
+    assert seen_predict_headers.get("Modal-Secret") == "ws-test-secret"
+    assert job_resp.json()["status"] == "awaiting_review"
+    assert job_resp.json()["prediction"]["predicted_class"] == "meningioma"
+
+    # Verify HTTP 401 surfaces clear proxy authentication error without fallback
+    async def fake_post_401(self, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+        url_str = str(url)
+        if "modal.run" not in url_str:
+            return await orig_post(self, url, *args, **kwargs)
+        return httpx.Response(401, request=httpx.Request("POST", url_str), text="unauthorized")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post_401)
+    bad_auth_resp = await client.post(
+        "/api/v1/inference/jobs",
+        headers=_role("doctor"),
+        json={"study_id": study_id, "file_id": file_id, "model_version_id": active_mv_id},
+    )
+    assert bad_auth_resp.status_code == 201
+    assert bad_auth_resp.json()["status"] == "failed"
+    assert "ML_MODAL_KEY" in bad_auth_resp.json()["error_message"]
