@@ -341,6 +341,17 @@ function FeatureCardArtwork({ variant }: { variant: "neuro" | "chart" | "brain" 
   );
 }
 
+function subscribeViewportWidth(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+}
+
+function getIsDesktopViewport(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.innerWidth >= 768;
+}
+
 export function ReferenceLanding({
   brandName,
   researchNotice,
@@ -348,8 +359,14 @@ export function ReferenceLanding({
 }: ReferenceLandingProps) {
   const router = useRouter();
   const [openFaq, setOpenFaq] = React.useState<number>(0);
+  const [openStep, setOpenStep] = React.useState<number>(0);
   const [quickPortal, setQuickPortal] = React.useState<string>("/doctor");
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const isDesktop = React.useSyncExternalStore(
+    subscribeViewportWidth,
+    getIsDesktopViewport,
+    () => true
+  );
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-[#11131a]">
@@ -530,7 +547,7 @@ export function ReferenceLanding({
               </Link>
             </div>
 
-            <p className="text-[11px] text-[#525a70]">
+            <p className="hidden text-[11px] text-[#525a70] md:block">
               Interactive 3D visualization uses the{" "}
               <span className="font-semibold text-[#11131a]">
                 Allen Human Reference Atlas (CC BY 4.0 · 283 structures)
@@ -539,26 +556,28 @@ export function ReferenceLanding({
             </p>
           </div>
 
-          {/* Existing 3D Brain Model placed directly where reference brain sits */}
-          <div className="relative min-w-0 lg:col-span-7">
-            <BrainViewer3D variant="hero" />
+          {/* Existing 3D Brain Model rendered only on tablet/desktop (>= 768px) for fast mobile UX */}
+          {isDesktop && (
+            <div className="relative hidden min-w-0 md:block lg:col-span-7">
+              <BrainViewer3D variant="hero" />
 
-            <div className="mt-3 flex items-center justify-center gap-3 text-xs text-[#3b4259] sm:justify-end">
-              <div className="flex -space-x-2" aria-hidden="true">
-                {["DR", "AD", "RX", "PT"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-[#1e1b4b] text-[10px] font-bold text-white shadow-xs"
-                  >
-                    {tag}
-                  </span>
-                ))}
+              <div className="mt-3 flex items-center justify-end gap-3 text-xs text-[#3b4259]">
+                <div className="flex -space-x-2" aria-hidden="true">
+                  {["DR", "AD", "RX", "PT"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-[#1e1b4b] text-[10px] font-bold text-white shadow-xs"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <span>
+                  <strong className="font-semibold text-[#11131a]">4 Role Portals</strong> · Unified Clinical OS
+                </span>
               </div>
-              <span>
-                <strong className="font-semibold text-[#11131a]">4 Role Portals</strong> · Unified Clinical OS
-              </span>
             </div>
-          </div>
+          )}
         </section>
       </div>
 
@@ -598,7 +617,7 @@ export function ReferenceLanding({
                 </div>
               </div>
 
-              <div className="lg:col-span-4">
+              <div className="hidden lg:col-span-4 lg:block">
                 <CentralNeuralSvg />
               </div>
 
@@ -639,12 +658,12 @@ export function ReferenceLanding({
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
               {CORE_CARDS.map((card) => (
                 <Link
                   key={card.id}
                   href={card.href}
-                  className="gsap-reveal-item group flex flex-col justify-between rounded-2xl border border-[#e3d7ff]/80 p-7 text-center shadow-xs transition-all hover:-translate-y-1 hover:border-[#c084fc] hover:shadow-md"
+                  className="gsap-reveal-item group flex w-[84%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#e3d7ff]/80 p-6 text-center shadow-xs transition-all hover:-translate-y-1 hover:border-[#c084fc] hover:shadow-md md:w-auto md:p-7"
                   style={{
                     background:
                       "linear-gradient(180deg, #f3f5fc 0%, #f5edff 55%, #fae0ff 100%)",
@@ -694,14 +713,14 @@ export function ReferenceLanding({
               </p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
               {DIFFERENTIATORS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.title}
                     href={item.href}
-                    className="gsap-reveal-item group rounded-2xl border border-slate-200/90 bg-white p-6 transition-all hover:border-purple-300 hover:shadow-sm"
+                    className="gsap-reveal-item group w-[84%] shrink-0 snap-center rounded-2xl border border-slate-200/90 bg-white p-5 transition-all hover:border-purple-300 hover:shadow-sm md:w-auto md:p-6"
                   >
                     <div className="flex items-start justify-between">
                       <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#f3e8ff] text-[#6d28d9]">
@@ -740,18 +759,19 @@ export function ReferenceLanding({
               </p>
             </div>
 
-            <div className="space-y-6">
-              {WORKFLOW_STEPS.map((s) => {
+            <div className="space-y-3 md:space-y-6">
+              {WORKFLOW_STEPS.map((s, idx) => {
                 const Icon = s.icon;
+                const isStepOpen = openStep === idx;
                 const stepVisual = (
-                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-[#f8f9fd] p-6 shadow-xs">
-                    <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#7c3aed] text-white shadow-sm">
-                      <Icon className="size-8" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-[#f8f9fd] p-5 shadow-xs md:p-6">
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#60a5fa] to-[#7c3aed] text-white shadow-sm md:size-16">
+                      <Icon className="size-6 md:size-8" aria-hidden="true" />
                     </div>
                     <div className="text-right">
                       <span
                         aria-hidden="true"
-                        className="block text-3xl font-bold tracking-tight text-slate-300"
+                        className="block text-2xl font-bold tracking-tight text-slate-300 md:text-3xl"
                       >
                         {s.step}
                       </span>
@@ -785,19 +805,64 @@ export function ReferenceLanding({
                 return (
                   <div
                     key={s.step}
-                    className="gsap-reveal-item grid items-center gap-6 md:grid-cols-2"
+                    className="gsap-reveal-item rounded-2xl border border-slate-200/80 bg-white md:rounded-none md:border-0 md:bg-transparent"
                   >
-                    {s.align === "left" ? (
-                      <>
-                        {stepVisual}
-                        {stepCopy}
-                      </>
-                    ) : (
-                      <>
-                        <div className="order-2 md:order-1">{stepCopy}</div>
-                        <div className="order-1 md:order-2">{stepVisual}</div>
-                      </>
+                    {/* Mobile collapsible accordion header */}
+                    <button
+                      type="button"
+                      aria-expanded={isStepOpen}
+                      onClick={() => setOpenStep(isStepOpen ? -1 : idx)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left md:hidden"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#60a5fa] to-[#7c3aed] text-white">
+                          <Icon className="size-4" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <span className="block text-[10px] font-bold tracking-widest text-[#6d28d9]">
+                            STEP {s.step} · {s.badge}
+                          </span>
+                          <span className="text-sm font-semibold text-[#11131a]">
+                            {s.title}
+                          </span>
+                        </div>
+                      </div>
+                      {isStepOpen ? (
+                        <Minus className="size-4 shrink-0 text-[#6d28d9]" aria-hidden="true" />
+                      ) : (
+                        <Plus className="size-4 shrink-0 text-[#525a70]" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    {isStepOpen && (
+                      <div className="border-t border-slate-100 px-4 pt-3 pb-4 md:hidden">
+                        <p className="text-xs leading-relaxed text-[#525a70]">
+                          {s.description}
+                        </p>
+                        <Link
+                          href={s.href}
+                          className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#6d28d9] hover:underline"
+                        >
+                          <span>{s.cta}</span>
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
                     )}
+
+                    {/* Desktop alternating checkerboard */}
+                    <div className="hidden items-center gap-6 md:grid md:grid-cols-2">
+                      {s.align === "left" ? (
+                        <>
+                          {stepVisual}
+                          {stepCopy}
+                        </>
+                      ) : (
+                        <>
+                          <div className="order-2 md:order-1">{stepCopy}</div>
+                          <div className="order-1 md:order-2">{stepVisual}</div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -886,10 +951,10 @@ export function ReferenceLanding({
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
               {/* First summary gradient card */}
               <div
-                className="gsap-reveal-item flex flex-col justify-between rounded-2xl border border-[#e3d7ff]/80 p-6"
+                className="gsap-reveal-item flex w-[84%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#e3d7ff]/80 p-6 md:w-auto"
                 style={{
                   background:
                     "linear-gradient(150deg, #eff4ff 0%, #f4dcff 100%)",
@@ -920,7 +985,7 @@ export function ReferenceLanding({
               {ROLE_HIGHLIGHTS.map((card) => (
                 <div
                   key={card.title}
-                  className="gsap-reveal-item flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                  className="gsap-reveal-item flex w-[84%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs md:w-auto"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
