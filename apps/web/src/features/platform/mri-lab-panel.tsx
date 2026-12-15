@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Eye, ScanSearch, Sparkles, Upload } from "lucide-react";
 
 import { BrainViewer3D } from "@/components/medical/brain-viewer-3d";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
+import { hmsApi, type PatientRecord } from "@/features/hms/api";
+import { exportMriStudyReportPdf } from "@/features/reports/pdf-exporters";
 import { ApiClientError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import {
@@ -335,7 +338,15 @@ function PredictionResultCard({
   );
 }
 
-export function MriLabPanel({ patientId }: { patientId: string }) {
+export function MriLabPanel({
+  patientId,
+  patient = null,
+  allergies = [],
+}: {
+  patientId: string;
+  patient?: PatientRecord | null;
+  allergies?: { id: string; allergen: string; severity: string; reaction: string }[];
+}) {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const [indication, setIndication] = React.useState(
@@ -666,6 +677,23 @@ export function MriLabPanel({ patientId }: { patientId: string }) {
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
+                          <PdfExportButton
+                            label="Export MRI PDF"
+                            onExport={async () => {
+                              const [doctors, resolvedEmr] = await Promise.all([
+                                hmsApi.listDoctors("doctor").catch(() => []),
+                                patient
+                                  ? Promise.resolve(null)
+                                  : hmsApi.getPatientEmr(study.patient_id, "doctor").catch(() => null),
+                              ]);
+                              return exportMriStudyReportPdf({
+                                study,
+                                patient: patient ?? resolvedEmr?.patient ?? null,
+                                allergies: allergies.length > 0 ? allergies : resolvedEmr?.allergies ?? [],
+                                doctors,
+                              });
+                            }}
+                          />
                           {file && (
                             <Button
                               type="button"

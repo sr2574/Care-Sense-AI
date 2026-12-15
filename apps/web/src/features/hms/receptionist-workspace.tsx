@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { DataTable, type DataTableColumnDef } from "@/components/shared/data-table";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { StatusPill } from "@/components/shared/status-pill";
 import {
   AlertDialog,
@@ -33,6 +34,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
+import {
+  exportAppointmentsPdf,
+  exportBillingLedgerPdf,
+  exportInvoiceReceiptPdf,
+  exportPatientDirectoryPdf,
+  exportPatientFrontDeskRecordPdf,
+  exportQueueSheetPdf,
+  exportWardBedReportPdf,
+} from "@/features/reports/pdf-exporters";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -366,12 +376,43 @@ export function ReceptionistWorkspace({
       id: "actions",
       header: "Actions",
       cell: ({ row }) => (
-        <Link
-          href={`/doctor/patients?patientId=${encodeURIComponent(row.original.id)}`}
-          className="inline-flex h-8 items-center rounded border bg-background px-2 text-xs font-medium hover:bg-muted"
-        >
-          Open EMR
-        </Link>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Link
+            href={`/doctor/patients?patientId=${encodeURIComponent(row.original.id)}`}
+            className="inline-flex h-8 items-center rounded border bg-background px-2 text-xs font-medium hover:bg-muted"
+          >
+            Open EMR
+          </Link>
+          <PdfExportButton
+            label="PDF"
+            className="h-8 px-2"
+            onExport={async () => {
+              const patient = row.original;
+              const [appts, adms, invs, docs] = await Promise.all([
+                hmsApi
+                  .listAppointments("receptionist")
+                  .then((all) => all.filter((a) => a.patient_id === patient.id))
+                  .catch(() => []),
+                hmsApi
+                  .listAdmissions("receptionist")
+                  .then((all) => all.filter((a) => a.patient_id === patient.id))
+                  .catch(() => []),
+                hmsApi
+                  .listInvoices("receptionist")
+                  .then((all) => all.filter((i) => i.patient_id === patient.id))
+                  .catch(() => []),
+                hmsApi.listDoctors("receptionist").catch(() => []),
+              ]);
+              return exportPatientFrontDeskRecordPdf({
+                patient,
+                appointments: appts,
+                admissions: adms,
+                invoices: invs,
+                doctors: docs,
+              });
+            }}
+          />
+        </div>
       ),
     },
   ];
@@ -502,6 +543,17 @@ export function ReceptionistWorkspace({
                   <Download className="size-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </Button>
+                <PdfExportButton
+                  label="Export PDF"
+                  disabled={filteredPatients.length === 0}
+                  onExport={() =>
+                    exportPatientDirectoryPdf({
+                      patients: filteredPatients,
+                      sexFilter,
+                      searchQuery: search.trim(),
+                    })
+                  }
+                />
               </div>
             </CardHeader>
             <CardContent>
@@ -526,11 +578,25 @@ export function ReceptionistWorkspace({
       <div className="space-y-6">
         {bannerBlock}
         <Card id="appointments">
-          <CardHeader>
-            <CardTitle>Book Appointment &amp; Manage Slots</CardTitle>
-            <CardDescription>
-              Schedule date/time slots with backend double-booking prevention.
-            </CardDescription>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Book Appointment &amp; Manage Slots</CardTitle>
+              <CardDescription>
+                Schedule date/time slots with backend double-booking prevention.
+              </CardDescription>
+            </div>
+            <PdfExportButton
+              label="Export Appointments PDF"
+              disabled={(appointmentsQuery.data ?? []).length === 0}
+              onExport={() =>
+                exportAppointmentsPdf({
+                  appointments: appointmentsQuery.data ?? [],
+                  patientNameById,
+                  doctors,
+                  portalLabel: "Receptionist & Front Desk",
+                })
+              }
+            />
           </CardHeader>
           <CardContent className="grid gap-6 lg:grid-cols-2">
             <form
@@ -729,6 +795,17 @@ export function ReceptionistWorkspace({
             >
               Issue Token
             </Button>
+            <PdfExportButton
+              label="Export Queue PDF"
+              disabled={(queueQuery.data ?? []).length === 0}
+              onExport={() =>
+                exportQueueSheetPdf({
+                  queue: queueQuery.data ?? [],
+                  patientNameById,
+                  doctors,
+                })
+              }
+            />
           </div>
         </CardHeader>
         <CardContent>
@@ -761,11 +838,23 @@ export function ReceptionistWorkspace({
   if (section === "beds") {
     return (
       <Card id="beds">
-        <CardHeader>
-          <CardTitle>Wards, Beds &amp; Inpatient Admission</CardTitle>
-          <CardDescription>
-            Real-time occupancy with concurrency-safe bed allocation.
-          </CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle>Wards, Beds &amp; Inpatient Admission</CardTitle>
+            <CardDescription>
+              Real-time occupancy with concurrency-safe bed allocation.
+            </CardDescription>
+          </div>
+          <PdfExportButton
+            label="Export Ward & Bed PDF"
+            disabled={wards.length === 0}
+            onExport={() =>
+              exportWardBedReportPdf({
+                wards,
+                portalLabel: "Receptionist & Front Desk",
+              })
+            }
+          />
         </CardHeader>
         <CardContent className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-2.5">
@@ -875,11 +964,24 @@ export function ReceptionistWorkspace({
     return (
       <>
         <Card id="billing">
-          <CardHeader>
-            <CardTitle>Billing &amp; Invoices</CardTitle>
-            <CardDescription>
-              Create itemized hospital invoices and settle balances using exact paise arithmetic.
-            </CardDescription>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Billing &amp; Invoices</CardTitle>
+              <CardDescription>
+                Create itemized hospital invoices and settle balances using exact paise arithmetic.
+              </CardDescription>
+            </div>
+            <PdfExportButton
+              label="Export Billing PDF"
+              disabled={(invoicesQuery.data ?? []).length === 0}
+              onExport={() =>
+                exportBillingLedgerPdf({
+                  invoices: invoicesQuery.data ?? [],
+                  patientNameById,
+                  portalLabel: "Receptionist & Front Desk",
+                })
+              }
+            />
           </CardHeader>
           <CardContent className="space-y-4">
             <form
@@ -974,6 +1076,19 @@ export function ReceptionistWorkspace({
                       >
                         Receipt
                       </Button>
+                      <PdfExportButton
+                        label="PDF"
+                        variant="outline"
+                        onExport={() => {
+                          const pt = patients.find((p) => p.id === inv.patient_id);
+                          return exportInvoiceReceiptPdf({
+                            invoice: inv,
+                            patientName: pt?.full_name ?? patientNameById.get(inv.patient_id) ?? inv.patient_id,
+                            patientMrn: pt?.mrn,
+                            portalLabel: "Receptionist & Front Desk",
+                          });
+                        }}
+                      />
                       {inv.status !== "paid" && parsePaise(due) > 0 && (
                         <AlertDialog>
                           <AlertDialogTrigger
@@ -1028,8 +1143,24 @@ export function ReceptionistWorkspace({
                   tone={receiptInvoice.status === "paid" ? "stable" : "warning"}
                   label={receiptInvoice.status}
                 />
-                <div className="print:hidden flex justify-end pt-2">
-                  <Button type="button" size="sm" onClick={() => window.print()}>
+                <div className="print:hidden flex flex-wrap justify-end gap-2 pt-2">
+                  <PdfExportButton
+                    label="Export Receipt PDF"
+                    variant="default"
+                    onExport={() => {
+                      const pt = patients.find((p) => p.id === receiptInvoice.patient_id);
+                      return exportInvoiceReceiptPdf({
+                        invoice: receiptInvoice,
+                        patientName:
+                          pt?.full_name ??
+                          patientNameById.get(receiptInvoice.patient_id) ??
+                          receiptInvoice.patient_id,
+                        patientMrn: pt?.mrn,
+                        portalLabel: "Receptionist & Front Desk",
+                      });
+                    }}
+                  />
+                  <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>
                     <Printer className="size-3.5" aria-hidden="true" />
                     <span>Print Receipt</span>
                   </Button>

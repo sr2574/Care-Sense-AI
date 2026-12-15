@@ -15,6 +15,7 @@ import {
 } from "recharts";
 
 import { CHART_COLORS, ChartContainer } from "@/components/charts/chart-container";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
+import {
+  type PatientEmrResponse,
+  type PatientRecord,
+} from "@/features/hms/api";
+import {
+  exportCarePlanReportPdf,
+  exportRecoveryReportPdf,
+} from "@/features/reports/pdf-exporters";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { platformApi } from "./api";
@@ -36,9 +45,13 @@ const SCORE_SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 export function PatientRecoveryPanel({
   patientId,
+  patient = null,
+  prescriptions = [],
   mode = "all",
 }: {
   patientId: string;
+  patient?: PatientRecord | null;
+  prescriptions?: PatientEmrResponse["prescriptions"];
   mode?: "all" | "recovery" | "care-plan";
 }) {
   const showRecovery = mode === "all" || mode === "recovery";
@@ -342,16 +355,29 @@ export function PatientRecoveryPanel({
               <CardTitle>{tCare("carePlanTitle")}</CardTitle>
               <CardDescription>{tCare("carePlanSubtitle")}</CardDescription>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="print:hidden"
-              onClick={() => window.print()}
-            >
-              <Printer className="size-3.5" aria-hidden="true" />
-              <span>{tCommon("print")}</span>
-            </Button>
+            <div className="print:hidden flex flex-wrap gap-2">
+              <PdfExportButton
+                label="Export Care Plan PDF"
+                disabled={plans.length === 0 && prescriptions.length === 0}
+                onExport={() =>
+                  exportCarePlanReportPdf({
+                    patient,
+                    plans,
+                    prescriptions,
+                    portalLabel: "Patient Care Portal",
+                  })
+                }
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => window.print()}
+              >
+                <Printer className="size-3.5" aria-hidden="true" />
+                <span>{tCommon("print")}</span>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <QueryStateView
@@ -467,8 +493,20 @@ export function PatientRecoveryPanel({
 
       {mode === "recovery" && (
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base">{tRec("timelineTitle")} ({checkins.length})</CardTitle>
+            <PdfExportButton
+              label="Export Recovery PDF"
+              disabled={!patientId}
+              onExport={() =>
+                exportRecoveryReportPdf({
+                  patient,
+                  timeline: timelineQuery.data ?? null,
+                  programmes,
+                  portalLabel: "Patient Care Portal",
+                })
+              }
+            />
           </CardHeader>
           <CardContent>
             <div className="space-y-1.5 text-xs">

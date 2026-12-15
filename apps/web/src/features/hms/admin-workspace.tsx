@@ -15,6 +15,7 @@ import {
 import { AnalyticsSuite } from "@/components/dashboard/analytics-suite";
 import { AnimatedCounter } from "@/components/motion/gsap-primitives";
 import { DataTable, type DataTableColumnDef } from "@/components/shared/data-table";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
 import { platformApi } from "@/features/platform/api";
+import {
+  exportAnalyticsExecutivePdf,
+  exportAuditLogPdf,
+  exportAutomationGovernancePdf,
+  exportDepartmentsStaffPdf,
+  exportWardBedReportPdf,
+} from "@/features/reports/pdf-exporters";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
@@ -231,15 +239,31 @@ export function AdminWorkspace({
               Manage hospital departments, doctors, and non-clinical staff accounts.
             </CardDescription>
           </div>
-          <Dialog open={staffOpen} onOpenChange={setStaffOpen}>
-            <DialogTrigger
-              render={
-                <Button type="button" size="sm" variant="outline">
-                  <UserPlus className="size-3.5" aria-hidden="true" />
-                  <span>Add Staff</span>
-                </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <PdfExportButton
+              label="Export Directory PDF"
+              disabled={
+                (departmentsQuery.data ?? []).length === 0 &&
+                (doctorsQuery.data ?? []).length === 0 &&
+                (usersQuery.data ?? []).length === 0
+              }
+              onExport={() =>
+                exportDepartmentsStaffPdf({
+                  departments: departmentsQuery.data ?? [],
+                  doctors: doctorsQuery.data ?? [],
+                  users: usersQuery.data ?? [],
+                })
               }
             />
+            <Dialog open={staffOpen} onOpenChange={setStaffOpen}>
+              <DialogTrigger
+                render={
+                  <Button type="button" size="sm" variant="outline">
+                    <UserPlus className="size-3.5" aria-hidden="true" />
+                    <span>Add Staff</span>
+                  </Button>
+                }
+              />
             <DialogContent title="Provision Staff Account">
               <form
                 className="space-y-3"
@@ -301,6 +325,7 @@ export function AdminWorkspace({
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </CardHeader>
         <CardContent className="space-y-5">
           <form
@@ -382,11 +407,23 @@ export function AdminWorkspace({
   if (section === "beds") {
     return (
       <Card id="beds">
-        <CardHeader>
-          <CardTitle>Hospital Ward &amp; Bed Occupancy</CardTitle>
-          <CardDescription>
-            Real-time capacity governance across all hospital wards.
-          </CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle>Hospital Ward &amp; Bed Occupancy</CardTitle>
+            <CardDescription>
+              Real-time capacity governance across all hospital wards.
+            </CardDescription>
+          </div>
+          <PdfExportButton
+            label="Export Capacity PDF"
+            disabled={(wardsQuery.data ?? []).length === 0}
+            onExport={() =>
+              exportWardBedReportPdf({
+                wards: wardsQuery.data ?? [],
+                portalLabel: "Hospital Administration",
+              })
+            }
+          />
         </CardHeader>
         <CardContent className="space-y-3 text-xs">
           {(wardsQuery.data ?? []).map((w) => {
@@ -428,15 +465,27 @@ export function AdminWorkspace({
               Scheduled care reminders, clinical rules oversight, and model registry auditability.
             </CardDescription>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            disabled={runAutomationMutation.isPending}
-            onClick={() => runAutomationMutation.mutate()}
-          >
-            <Play className="size-3.5" aria-hidden="true" />
-            <span>Run Due Reminders</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <PdfExportButton
+              label="Export Governance PDF"
+              onExport={() =>
+                exportAutomationGovernancePdf({
+                  models: modelsQuery.data ?? [],
+                  rules: rulesQuery.data ?? [],
+                  jobs: automationJobsQuery.data ?? [],
+                })
+              }
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={runAutomationMutation.isPending}
+              onClick={() => runAutomationMutation.mutate()}
+            >
+              <Play className="size-3.5" aria-hidden="true" />
+              <span>Run Due Reminders</span>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-2 text-xs">
@@ -508,6 +557,16 @@ export function AdminWorkspace({
               <Download className="size-3.5" aria-hidden="true" />
               <span>Export CSV</span>
             </Button>
+            <PdfExportButton
+              label="Export PDF"
+              disabled={filteredAudit.length === 0}
+              onExport={() =>
+                exportAuditLogPdf({
+                  entries: filteredAudit,
+                  filterQuery: auditFilter.trim(),
+                })
+              }
+            />
           </div>
         </CardHeader>
         <CardContent>
@@ -555,6 +614,26 @@ export function AdminWorkspace({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground">
+            Hospital Executive Operations Snapshot
+          </h2>
+        </div>
+        <PdfExportButton
+          label="Export Executive Report (PDF)"
+          variant="default"
+          disabled={!analyticsQuery.data}
+          onExport={() => {
+            if (!analyticsQuery.data) {
+              throw new Error("Analytics data is still loading.");
+            }
+            return exportAnalyticsExecutivePdf({
+              analytics: analyticsQuery.data,
+            });
+          }}
+        />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader>

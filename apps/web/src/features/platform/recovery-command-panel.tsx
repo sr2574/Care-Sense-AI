@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import { CHART_COLORS, ChartContainer } from "@/components/charts/chart-container";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -25,14 +26,20 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { type PatientRecord } from "@/features/hms/api";
+import { exportRecoveryReportPdf } from "@/features/reports/pdf-exporters";
 import { queryKeys } from "@/lib/query-keys";
 import { platformApi } from "./api";
 
 export function RecoveryCommandPanel({
   patientId,
+  patient = null,
+  allergies = [],
   onSelectPatient,
 }: {
   patientId: string;
+  patient?: PatientRecord | null;
+  allergies?: { id: string; allergen: string; severity: string; reaction: string }[];
   onSelectPatient?: (patientId: string) => void;
 }) {
   const queryClient = useQueryClient();
@@ -108,19 +115,41 @@ export function RecoveryCommandPanel({
               Clinician-configured rules engine alerts, missed check-ins, and vital trends.
             </CardDescription>
           </div>
-          {cmd && (
-            <div className="flex flex-wrap gap-2">
-              <StatusPill tone="info" label={`${cmd.active_programmes} Active`} />
-              <StatusPill
-                tone={cmd.missed_checkins_count > 0 ? "warning" : "stable"}
-                label={`${cmd.missed_checkins_count} Missed Check-ins`}
-              />
-              <StatusPill
-                tone={cmd.open_alerts_count > 0 ? "critical" : "stable"}
-                label={`${cmd.open_alerts_count} Open Alerts`}
-              />
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {cmd && (
+              <>
+                <StatusPill tone="info" label={`${cmd.active_programmes} Active`} />
+                <StatusPill
+                  tone={cmd.missed_checkins_count > 0 ? "warning" : "stable"}
+                  label={`${cmd.missed_checkins_count} Missed Check-ins`}
+                />
+                <StatusPill
+                  tone={cmd.open_alerts_count > 0 ? "critical" : "stable"}
+                  label={`${cmd.open_alerts_count} Open Alerts`}
+                />
+              </>
+            )}
+            <PdfExportButton
+              label="Export Recovery PDF"
+              disabled={!cmd && !timelineQuery.data}
+              onExport={async () => {
+                const programmes = await platformApi
+                  .listProgrammes("doctor")
+                  .then((all) =>
+                    patientId ? all.filter((p) => p.patient_id === patientId) : all
+                  )
+                  .catch(() => []);
+                return exportRecoveryReportPdf({
+                  patient,
+                  allergies,
+                  timeline: timelineQuery.data ?? null,
+                  programmes,
+                  commandCohort: cmd ?? null,
+                  portalLabel: "Doctor Recovery Command Centre",
+                });
+              }}
+            />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">

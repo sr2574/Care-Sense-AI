@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import {
@@ -31,6 +32,11 @@ import { useToast } from "@/components/ui/toast";
 import { MultilingualAssistantPanel } from "@/features/platform/multilingual-assistant";
 import { PatientRecoveryPanel } from "@/features/platform/patient-recovery-panel";
 import { platformApi } from "@/features/platform/api";
+import {
+  exportAppointmentsPdf,
+  exportInvoiceReceiptPdf,
+  exportPatientCompleteReportPdf,
+} from "@/features/reports/pdf-exporters";
 import { Link } from "@/i18n/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import { hmsApi } from "./api";
@@ -103,7 +109,13 @@ export function PatientWorkspace({
   const invoices = invoicesQuery.data ?? [];
 
   if (section === "recovery") {
-    return <PatientRecoveryPanel patientId={patientId} mode="recovery" />;
+    return (
+      <PatientRecoveryPanel
+        patientId={patientId}
+        patient={profile ?? null}
+        mode="recovery"
+      />
+    );
   }
 
   if (section === "assistant") {
@@ -113,7 +125,12 @@ export function PatientWorkspace({
   if (section === "care-plan") {
     return (
       <div className="space-y-6">
-        <PatientRecoveryPanel patientId={patientId} mode="care-plan" />
+        <PatientRecoveryPanel
+          patientId={patientId}
+          patient={profile ?? null}
+          prescriptions={prescriptions}
+          mode="care-plan"
+        />
 
         <Card>
           <CardHeader>
@@ -151,8 +168,22 @@ export function PatientWorkspace({
   if (section === "appointments") {
     return (
       <Card id="appointments">
-        <CardHeader>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle>{tPortal("upcomingAppointments")}</CardTitle>
+          <PdfExportButton
+            label="Export Appointments PDF"
+            disabled={appointments.length === 0}
+            onExport={() =>
+              exportAppointmentsPdf({
+                appointments,
+                patientNameById: new Map(
+                  profile ? [[profile.id, `${profile.full_name} (${profile.mrn})`]] : []
+                ),
+                portalLabel: "Patient Care Portal",
+                singlePatient: profile ?? null,
+              })
+            }
+          />
         </CardHeader>
         <CardContent className="space-y-3">
           <QueryStateView
@@ -234,16 +265,40 @@ export function PatientWorkspace({
                 : tPortal("subtitle")}
             </CardDescription>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="print:hidden"
-            onClick={() => window.print()}
-          >
-            <Printer className="size-3.5" aria-hidden="true" />
-            <span>{tPortal("printRx")}</span>
-          </Button>
+          <div className="print:hidden flex flex-wrap gap-2">
+            <PdfExportButton
+              label="Export Full Health PDF"
+              variant="default"
+              disabled={!patientId}
+              onExport={async () => {
+                const [emr, carePlans, timeline] = await Promise.all([
+                  emrQuery.data
+                    ? Promise.resolve(emrQuery.data)
+                    : hmsApi.getPatientEmr(patientId, "patient"),
+                  platformApi.getCarePlans(patientId, "patient").catch(() => []),
+                  platformApi.getTimeline(patientId, "patient").catch(() => null),
+                ]);
+                return exportPatientCompleteReportPdf({
+                  emr,
+                  portalLabel: "Patient Care Portal",
+                  carePlans,
+                  timeline,
+                  releasedImaging,
+                  appointments,
+                  invoices,
+                });
+              }}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => window.print()}
+            >
+              <Printer className="size-3.5" aria-hidden="true" />
+              <span>{tPortal("printRx")}</span>
+            </Button>
+          </div>
         </CardHeader>
       </Card>
 
@@ -332,12 +387,26 @@ export function PatientWorkspace({
                   {invoices.map((inv) => (
                     <div
                       key={inv.id}
-                      className="flex items-center justify-between rounded border px-2.5 py-1.5 text-xs tabular-nums"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-xs tabular-nums"
                     >
                       <span>{inv.invoice_number}</span>
-                      <span>
-                        ₹{inv.paid_amount} / ₹{inv.total_amount} ({inv.status})
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span>
+                          ₹{inv.paid_amount} / ₹{inv.total_amount} ({inv.status})
+                        </span>
+                        <PdfExportButton
+                          label="PDF"
+                          variant="ghost"
+                          onExport={() =>
+                            exportInvoiceReceiptPdf({
+                              invoice: inv,
+                              patientName: profile?.full_name ?? "Patient",
+                              patientMrn: profile?.mrn,
+                              portalLabel: "Patient Care Portal",
+                            })
+                          }
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>

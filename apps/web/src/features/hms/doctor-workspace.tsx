@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { PatientBanner } from "@/components/clinical/patient-banner";
+import { PdfExportButton } from "@/components/shared/pdf-export-button";
 import { QueryStateView } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,10 @@ import { useToast } from "@/components/ui/toast";
 import { platformApi } from "@/features/platform/api";
 import { MriLabPanel } from "@/features/platform/mri-lab-panel";
 import { RecoveryCommandPanel } from "@/features/platform/recovery-command-panel";
+import {
+  exportCarePlanReportPdf,
+  exportPatientCompleteReportPdf,
+} from "@/features/reports/pdf-exporters";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -311,6 +316,38 @@ export function DoctorWorkspace({
         actions={
           activePatientId && section === "patients" ? (
             <>
+              <PdfExportButton
+                label="Export Full Report (PDF)"
+                variant="default"
+                disabled={!emr}
+                onExport={async () => {
+                  const currentEmr =
+                    emr ?? (await hmsApi.getPatientEmr(activePatientId, "doctor"));
+                  const [doctors, carePlans, timeline, studies, appointments] =
+                    await Promise.all([
+                      hmsApi.listDoctors("doctor").catch(() => []),
+                      platformApi.getCarePlans(activePatientId, "doctor").catch(() => []),
+                      platformApi.getTimeline(activePatientId, "doctor").catch(() => null),
+                      platformApi
+                        .listStudies()
+                        .then((all) => all.filter((s) => s.patient_id === activePatientId))
+                        .catch(() => []),
+                      hmsApi
+                        .listAppointments("doctor")
+                        .then((all) => all.filter((a) => a.patient_id === activePatientId))
+                        .catch(() => []),
+                    ]);
+                  return exportPatientCompleteReportPdf({
+                    emr: currentEmr,
+                    portalLabel: "Doctor Clinical Workspace",
+                    doctors,
+                    carePlans,
+                    timeline,
+                    imagingStudies: studies,
+                    appointments,
+                  });
+                }}
+              />
               <Button
                 type="button"
                 size="sm"
@@ -343,7 +380,11 @@ export function DoctorWorkspace({
     return (
       <div className="space-y-6">
         {patientSelectorStrip}
-        <MriLabPanel patientId={activePatientId} />
+        <MriLabPanel
+          patientId={activePatientId}
+          patient={emr?.patient ?? activePatient}
+          allergies={emr?.allergies ?? []}
+        />
       </div>
     );
   }
@@ -357,6 +398,8 @@ export function DoctorWorkspace({
         />
         <RecoveryCommandPanel
           patientId={activePatientId}
+          patient={emr?.patient ?? activePatient}
+          allergies={emr?.allergies ?? []}
           onSelectPatient={setSelectedPatientId}
         />
       </div>
@@ -452,11 +495,27 @@ export function DoctorWorkspace({
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Active Assigned Care Plans ({existingPlans.length})</CardTitle>
-              <CardDescription>
-                Published instructions synced to the patient&apos;s multilingual portal.
-              </CardDescription>
+            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+              <div>
+                <CardTitle>Active Assigned Care Plans ({existingPlans.length})</CardTitle>
+                <CardDescription>
+                  Published instructions synced to the patient&apos;s multilingual portal.
+                </CardDescription>
+              </div>
+              <PdfExportButton
+                label="Export Care Plan PDF"
+                disabled={!activePatientId || existingPlans.length === 0}
+                onExport={async () => {
+                  const doctors = await hmsApi.listDoctors("doctor").catch(() => []);
+                  return exportCarePlanReportPdf({
+                    patient: emr?.patient ?? activePatient,
+                    plans: existingPlans,
+                    portalLabel: "Doctor Clinical Workspace",
+                    allergies: emr?.allergies ?? [],
+                    attendingDoctor: doctors[0] ?? null,
+                  });
+                }}
+              />
             </CardHeader>
             <CardContent className="space-y-3">
               {existingPlans.length === 0 ? (
