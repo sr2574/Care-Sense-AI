@@ -6,6 +6,9 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>CARE-SENSE AI — Production Engineering Notes, Workflows &amp; Jury Prep</title>
   <link rel="icon" href="/brand/caresense-mark.png" type="image/png" />
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://unpkg.com/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://unpkg.com/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <style>
     /* ==========================================================================
        GitHub Dark Void Surface System + Semantic Sky / Pink / Orange Highlights
@@ -110,7 +113,27 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; overflow-x: hidden; color-scheme: light dark; }
+    html { overflow-x: hidden; color-scheme: light dark; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+    /* Hide all native visible scrollbars while preserving smooth scroll */
+    html, body, .nav-scroll, .diagram-scroll, .table-wrap, .code-box pre {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .nav-scroll::-webkit-scrollbar,
+    .diagram-scroll::-webkit-scrollbar,
+    .table-wrap::-webkit-scrollbar,
+    .code-box pre::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
@@ -120,6 +143,24 @@
       line-height: 1.72;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ultra-thin Reading Progress Bar under Topbar */
+    .read-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+    .read-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sky);
+      transform-origin: left center;
+      transition: width 0.08s linear;
     }
 
     /* Lucide Icon Base */
@@ -1133,6 +1174,7 @@
       </div>
 
       <nav class="nav-scroll" id="navMenu">
+        <div class="nav-scroll-inner" id="navScrollInner">
         <div class="menu-group" data-group>
           <button type="button" class="menu-group-toggle" aria-expanded="true">
             <span id="grp-1">1. Vision &amp; Market Fit</span>
@@ -1187,6 +1229,7 @@
             <li><a class="nav-link" href="#sec-jury" data-sec="sec-jury"><span class="nav-link-inner"><span data-i18n="nav_jury">10 · Jury Panel Q&amp;A (14)</span></span><span class="status-dot"></span></a></li>
           </ul>
         </div>
+        </div>
       </nav>
 
       <div class="sidebar-foot">
@@ -1227,6 +1270,7 @@
             <span>Print / PDF</span>
           </button>
         </div>
+        <div class="read-progress" aria-hidden="true"><div class="read-progress-fill" id="readBar"></div></div>
       </header>
 
       <main class="reader" id="readerRoot"></main>
@@ -2718,6 +2762,7 @@ if (url.pathname.startsWith("/api/")) return;`)}
         bindInteractiveControls();
         updateProgress();
         applySearchFilter();
+        refreshScrollEffects();
       }
 
       function updateProgress() {
@@ -2795,6 +2840,24 @@ if (url.pathname.startsWith("/api/")) return;`)}
           });
         }
 
+        // Smooth anchor navigation (Lenis if loaded, else native smooth)
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          if (anchor.dataset.smoothBound) return;
+          anchor.dataset.smoothBound = "1";
+          anchor.addEventListener("click", (e) => {
+            const href = anchor.getAttribute("href");
+            if (!href || href === "#") return;
+            const target = href === "#top" ? document.body : document.querySelector(href);
+            if (!target) return;
+            e.preventDefault();
+            if (mainLenis) {
+              mainLenis.scrollTo(href === "#top" ? 0 : target, { offset: -72, duration: 1.05 });
+            } else {
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        });
+
         // Scroll spy
         if ("IntersectionObserver" in window) {
           const links = Array.from(document.querySelectorAll(".nav-link"));
@@ -2811,6 +2874,99 @@ if (url.pathname.startsWith("/api/")) return;`)}
         }
       }
 
+      /* ======================================================================
+         5. Smooth Scrolling (Lenis + GSAP ScrollTrigger) with Offline Fallback
+         ====================================================================== */
+      let mainLenis = null;
+      let navLenis = null;
+      const readBar = document.getElementById("readBar");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function updateReadBar() {
+        if (!readBar) return;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+        readBar.style.width = `${pct.toFixed(2)}%`;
+      }
+      window.addEventListener("scroll", updateReadBar, { passive: true });
+
+      function refreshScrollEffects() {
+        updateReadBar();
+        if (mainLenis && typeof mainLenis.resize === "function") mainLenis.resize();
+        if (navLenis && typeof navLenis.resize === "function") navLenis.resize();
+        if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
+
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        window.ScrollTrigger.getAll().forEach((t) => t.kill());
+
+        document.querySelectorAll(".note-card").forEach((card) => {
+          if (card.style.display === "none") return;
+          window.gsap.fromTo(
+            card,
+            { y: 16 },
+            {
+              y: 0,
+              duration: 0.48,
+              ease: "power2.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: card,
+                start: "top 92%",
+                once: true
+              }
+            }
+          );
+        });
+        window.ScrollTrigger.refresh();
+      }
+
+      function initSmoothEngines() {
+        if (!reduceMotion && typeof window.Lenis === "function") {
+          mainLenis = new window.Lenis({
+            lerp: 0.085,
+            smoothWheel: true,
+            wheelMultiplier: 0.95,
+            touchMultiplier: 1.4
+          });
+
+          const navScroll = document.getElementById("navMenu");
+          const navInner = document.getElementById("navScrollInner");
+          if (navScroll && navInner) {
+            navLenis = new window.Lenis({
+              wrapper: navScroll,
+              content: navInner,
+              lerp: 0.12,
+              smoothWheel: true,
+              wheelMultiplier: 0.9
+            });
+          }
+
+          if (window.gsap && window.ScrollTrigger) {
+            window.gsap.registerPlugin(window.ScrollTrigger);
+            mainLenis.on("scroll", () => {
+              updateReadBar();
+              window.ScrollTrigger.update();
+            });
+            window.gsap.ticker.add((time) => {
+              mainLenis.raf(time * 1000);
+              if (navLenis) navLenis.raf(time * 1000);
+            });
+            window.gsap.ticker.lagSmoothing(0);
+          } else {
+            function raf(time) {
+              mainLenis.raf(time);
+              if (navLenis) navLenis.raf(time);
+              updateReadBar();
+              requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+          }
+        }
+        refreshScrollEffects();
+      }
+
+      window.addEventListener("DOMContentLoaded", initSmoothEngines);
+
       function applySearchFilter() {
         const q = searchBox.value.trim().toLowerCase();
         document.querySelectorAll(".note-card").forEach((card) => {
@@ -2822,6 +2978,7 @@ if (url.pathname.startsWith("/api/")) return;`)}
         if (q) {
           document.querySelectorAll("[data-group]").forEach((g) => g.classList.remove("collapsed"));
         }
+        if (typeof refreshScrollEffects === "function") refreshScrollEffects();
       }
       searchBox.addEventListener("input", applySearchFilter);
 
@@ -2885,6 +3042,7 @@ if (url.pathname.startsWith("/api/")) return;`)}
         btn.addEventListener("click", () => {
           const collapsed = g.classList.toggle("collapsed");
           btn.setAttribute("aria-expanded", String(!collapsed));
+          if (navLenis && typeof navLenis.resize === "function") navLenis.resize();
         });
       });
 
