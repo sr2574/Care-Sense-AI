@@ -2851,7 +2851,7 @@ if (url.pathname.startsWith("/api/")) return;`)}
             if (!target) return;
             e.preventDefault();
             if (mainLenis) {
-              mainLenis.scrollTo(href === "#top" ? 0 : target, { offset: -72, duration: 1.05 });
+              mainLenis.scrollTo(href === "#top" ? 0 : target, { offset: -72, duration: 0.55 });
             } else {
               target.scrollIntoView({ behavior: "smooth", block: "start" });
             }
@@ -2906,7 +2906,7 @@ if (url.pathname.startsWith("/api/")) return;`)}
             { y: 16 },
             {
               y: 0,
-              duration: 0.48,
+              duration: 0.3,
               ease: "power2.out",
               clearProps: "transform",
               scrollTrigger: {
@@ -2923,10 +2923,10 @@ if (url.pathname.startsWith("/api/")) return;`)}
       function initSmoothEngines() {
         if (!reduceMotion && typeof window.Lenis === "function") {
           mainLenis = new window.Lenis({
-            lerp: 0.085,
+            lerp: 0.16,
             smoothWheel: true,
-            wheelMultiplier: 0.95,
-            touchMultiplier: 1.4
+            wheelMultiplier: 1.45,
+            touchMultiplier: 1.85
           });
 
           const navScroll = document.getElementById("navMenu");
@@ -2935,9 +2935,9 @@ if (url.pathname.startsWith("/api/")) return;`)}
             navLenis = new window.Lenis({
               wrapper: navScroll,
               content: navInner,
-              lerp: 0.12,
+              lerp: 0.2,
               smoothWheel: true,
-              wheelMultiplier: 0.9
+              wheelMultiplier: 1.35
             });
           }
 
