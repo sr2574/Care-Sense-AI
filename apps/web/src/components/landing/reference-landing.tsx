@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import NextLink from "next/link";
 import {
   Activity,
   ArrowUpRight,
@@ -1248,7 +1249,16 @@ export function ReferenceLanding({
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6 text-[11px] text-slate-500">
             <p>CARE-SENSE AI · {researchNotice}</p>
-            <p>Brain 3D Atlas: Allen Human Reference Atlas (CC BY 4.0)</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p>Brain 3D Atlas: Allen Human Reference Atlas (CC BY 4.0)</p>
+              <NextLink
+                href="/understanding"
+                prefetch={false}
+                className="text-slate-400 underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                Team Study Guide
+              </NextLink>
+            </div>
           </div>
         </div>
       </footer>

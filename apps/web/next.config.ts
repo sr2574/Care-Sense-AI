@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: process.env.RENDER === "true",
   },
   transpilePackages: ["three"],
+  async rewrites() {
+    return [
+      {
+        source: "/understanding",
+        destination: "/understanding.html",
+      },
+    ];
+  },
   async headers() {
     return [
       {
