@@ -4,58 +4,61 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>CARE-SENSE AI — Complete Project Study &amp; Presentation Guide</title>
+  <title>CARE-SENSE AI — Structured Study Notes &amp; Jury Q&amp;A</title>
   <link rel="icon" href="/brand/caresense-mark.png" type="image/png" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f4f7fb;
       --surface: #ffffff;
-      --surface-alt: #f1f5f9;
+      --surface-2: #f8fafc;
       --text: #0f172a;
-      --muted: #475569;
+      --text-soft: #334155;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --navy: #07111e;
       --teal: #0d9488;
-      --teal-soft: rgba(13, 148, 136, 0.12);
-      --orange: #f97316;
-      --orange-soft: rgba(249, 115, 22, 0.12);
-      --indigo: #4f46e5;
-      --indigo-soft: rgba(79, 70, 229, 0.1);
-      --code-bg: #0f172a;
-      --code-text: #e2e8f0;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      --sidebar-w: 300px;
+      --teal-dark: #0f766e;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --orange: #ea580c;
+      --orange-soft: rgba(234, 88, 12, 0.1);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.1);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --sidebar-w: 290px;
     }
 
     html.dark {
-      --bg: #060d18;
-      --surface: #0d1829;
-      --surface-alt: #132238;
+      --bg: #070e1a;
+      --surface: #0f1a2d;
+      --surface-2: #16233b;
       --text: #f1f5f9;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --border: #1e293b;
+      --teal: #14b8a6;
+      --teal-dark: #0d9488;
       --teal-soft: rgba(20, 184, 166, 0.16);
-      --orange-soft: rgba(251, 146, 60, 0.16);
+      --orange: #fb923c;
+      --orange-soft: rgba(251, 146, 60, 0.15);
+      --indigo: #818cf8;
       --indigo-soft: rgba(129, 140, 248, 0.16);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.65;
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Layout */
-    .app-layout {
-      display: flex;
-      min-height: 100vh;
-    }
+    /* App Frame */
+    .shell { display: flex; min-height: 100vh; width: 100%; }
 
     /* Sidebar */
     .sidebar {
@@ -66,12 +69,12 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      z-index: 40;
-      transition: transform 0.25s ease;
+      z-index: 50;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .sidebar-header {
-      padding: 18px 18px 14px;
+    .sidebar-head {
+      padding: 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -87,7 +90,7 @@
       color: var(--text);
       font-weight: 700;
       font-size: 15px;
-      letter-spacing: -0.02em;
+      min-width: 0;
     }
 
     .brand img {
@@ -98,152 +101,128 @@
       flex-shrink: 0;
     }
 
-    .brand-sub {
+    .brand small {
       display: block;
       font-size: 11px;
       font-weight: 600;
       color: var(--teal);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .sidebar-tools {
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .search-box {
+    .search-input {
       width: 100%;
+      min-height: 40px;
       padding: 8px 12px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 13px;
+      font-size: 13.5px;
       outline: none;
     }
 
-    .search-box:focus {
+    .search-input:focus {
       border-color: var(--teal);
       box-shadow: 0 0 0 3px var(--teal-soft);
     }
 
-    .progress-wrap {
+    .progress-meta {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 11px;
+      justify-content: space-between;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .progress-bar-track {
-      height: 6px;
+    .progress-track {
+      height: 7px;
       border-radius: 999px;
-      background: var(--surface-alt);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       overflow: hidden;
     }
 
-    .progress-bar-fill {
+    .progress-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--teal), var(--orange));
       transition: width 0.25s ease;
     }
 
-    .sidebar-nav {
+    .nav-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 10px 24px;
+      padding: 10px;
     }
 
-    .menu-group {
-      margin-bottom: 8px;
-    }
+    .menu-group { margin-bottom: 8px; }
 
-    .menu-group-btn {
+    .menu-group-toggle {
       width: 100%;
+      min-height: 38px;
       background: transparent;
       border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      padding: 8px 10px;
-      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
     }
 
-    .menu-group-btn:hover {
-      background: var(--surface-alt);
-      color: var(--text);
-    }
+    .menu-group-toggle:hover { background: var(--surface-2); color: var(--text); }
+    .menu-group.collapsed .menu-group-list { display: none; }
+    .menu-group.collapsed .chev { transform: rotate(-90deg); }
+    .chev { transition: transform 0.2s ease; font-size: 10px; }
 
-    .menu-group-btn .chevron {
-      transition: transform 0.2s ease;
-      font-size: 10px;
-    }
-
-    .menu-group.collapsed .chevron {
-      transform: rotate(-90deg);
-    }
-
-    .menu-group.collapsed .menu-items {
-      display: none;
-    }
-
-    .menu-items {
+    .menu-group-list {
       list-style: none;
       margin: 2px 0 0;
       padding: 0;
     }
 
-    .menu-link {
+    .nav-link {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
+      min-height: 40px;
+      padding: 7px 12px;
       margin: 2px 0;
-      border-radius: 8px;
+      border-radius: 9px;
       text-decoration: none;
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--text-soft);
+      font-size: 13.5px;
       font-weight: 500;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .menu-link:hover {
-      background: var(--surface-alt);
-      color: var(--text);
-    }
+    .nav-link:hover { background: var(--surface-2); color: var(--text); }
+    .nav-link.active { background: var(--teal-soft); color: var(--teal); font-weight: 700; }
 
-    .menu-link.active {
-      background: var(--teal-soft);
-      color: var(--teal);
-      font-weight: 600;
-    }
-
-    .menu-link .done-dot {
-      width: 7px;
-      height: 7px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
       background: var(--border);
       flex-shrink: 0;
     }
 
-    .menu-link.studied .done-dot {
-      background: var(--teal);
-    }
+    .nav-link.studied .status-dot { background: var(--teal); }
 
-    /* Main content */
-    .main-wrap {
+    /* Main Column */
+    .main-col {
       flex: 1;
       margin-left: var(--sidebar-w);
       min-width: 0;
@@ -251,23 +230,23 @@
       flex-direction: column;
     }
 
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    html.dark .topbar {
-      background: rgba(13, 24, 41, 0.88);
-    }
+    html.dark .topbar { background: rgba(15, 26, 45, 0.92); }
 
     .topbar-left {
       display: flex;
@@ -276,268 +255,251 @@
       min-width: 0;
     }
 
-    .mobile-menu-btn {
-      display: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .team-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--orange-soft);
-      color: #c2410c;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    html.dark .team-pill { color: #fdba74; }
-
-    .topbar-actions {
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
+    /* Tactile Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
     }
 
-    .btn:hover { background: var(--surface-alt); }
+    .btn:hover { background: var(--surface-2); border-color: var(--muted); }
+    .btn:active { transform: scale(0.98); }
+
     .btn-primary {
       background: var(--teal);
       border-color: var(--teal);
       color: #ffffff;
     }
-    .btn-primary:hover { background: #0f766e; }
+    .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
 
-    .content {
-      max-width: 1060px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 24px 72px;
-    }
+    .btn-menu { display: none; }
 
-    /* Hero Banner */
-    .hero-card {
-      border-radius: 20px;
-      background: linear-gradient(135deg, #07111e 0%, #0f2942 55%, #0d4b4a 100%);
-      color: #f8fafc;
-      padding: 32px;
-      margin-bottom: 28px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      width: 260px;
-      height: 260px;
-      right: -60px;
-      top: -60px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(249, 115, 22, 0.28), transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-kicker {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(45, 212, 191, 0.18);
-      color: #5eead4;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .hero-card h1 {
-      margin: 14px 0 10px;
-      font-size: clamp(24px, 3.2vw, 36px);
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-    }
-
-    .hero-card p {
-      margin: 0;
-      max-width: 720px;
-      color: #cbd5e1;
-      font-size: 15px;
-    }
-
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-top: 22px;
-    }
-
-    .kpi {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .kpi strong {
-      display: block;
-      font-size: 19px;
-      color: #ffffff;
-    }
-
-    .kpi span {
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-
-    /* Section Cards */
-    .study-section {
-      background: var(--surface);
+    /* Language Segmented Pill Bar */
+    .lang-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    /* Content Container */
+    .reader {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 22px 20px 64px;
+    }
+
+    /* Intro Banner */
+    .hero-note {
+      background: linear-gradient(135deg, #07111e 0%, #0f2942 60%, #0d4b4a 100%);
+      color: #f8fafc;
+      border-radius: 18px;
       padding: 24px;
       margin-bottom: 22px;
       box-shadow: var(--shadow);
-      scroll-margin-top: 74px;
     }
 
-    .section-head {
+    .hero-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.22);
+      color: #fdba74;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero-note h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-note p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 14.5px;
+    }
+
+    /* Note Sections */
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 76px;
+    }
+
+    .note-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       padding-bottom: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    .section-tag {
-      display: inline-block;
-      font-size: 11px;
+    .note-kicker {
+      display: block;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--teal);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 4px;
+      color: var(--teal);
+      margin-bottom: 3px;
     }
 
-    .section-head h2 {
+    .note-head h2 {
       margin: 0;
-      font-size: 21px;
-      letter-spacing: -0.015em;
+      font-size: 20px;
+      line-height: 1.3;
     }
 
-    .study-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+    .btn-studied {
+      min-height: 36px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .study-check.is-done {
+    .btn-studied.done {
       background: var(--teal-soft);
       border-color: var(--teal);
       color: var(--teal);
     }
 
-    h3 { font-size: 16px; margin: 18px 0 8px; }
-    p { margin: 0 0 12px; color: var(--text); font-size: 14px; }
-    ul, ol { margin: 0 0 14px; padding-left: 20px; font-size: 14px; }
-    li { margin-bottom: 6px; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin: 14px 0;
+    /* Study Blocks */
+    .note-block {
+      margin-bottom: 16px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 14px 0;
-    }
-
-    .card-box {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 12px;
-      padding: 15px;
-    }
-
-    .card-box h4 {
-      margin: 0 0 6px;
-      font-size: 14px;
+    .note-block h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .card-box p, .card-box li {
-      font-size: 13px;
-      color: var(--muted);
+    .note-list {
+      margin: 0;
+      padding-left: 20px;
     }
 
-    .callout {
+    .note-list li {
+      margin-bottom: 8px;
+      color: var(--text-soft);
+    }
+
+    .note-list li strong { color: var(--text); }
+
+    .takeaway {
       border-left: 4px solid var(--teal);
       background: var(--teal-soft);
-      padding: 12px 16px;
-      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
       margin: 14px 0;
-      font-size: 13.5px;
+      font-size: 14px;
     }
 
-    .callout.warn {
+    .takeaway.warn {
       border-left-color: var(--orange);
       background: var(--orange-soft);
     }
 
-    /* Tables */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .mini-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mini-box h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .mini-box p, .mini-box li {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: var(--text-soft);
+    }
+
+    /* Responsive Key-Value Cards (better than wide tables on phones!) */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      min-width: 540px;
+      font-size: 13.5px;
     }
 
     th, td {
@@ -548,7 +510,7 @@
     }
 
     th {
-      background: var(--surface-alt);
+      background: var(--surface-2);
       font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -557,813 +519,1302 @@
 
     tr:last-child td { border-bottom: 0; }
 
-    /* Code */
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12.5px;
       padding: 2px 5px;
       border-radius: 5px;
-      background: var(--surface-alt);
+      background: var(--surface-2);
       border: 1px solid var(--border);
+      word-break: break-word;
     }
 
-    pre {
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 14px 16px;
-      border-radius: 12px;
-      overflow-x: auto;
-      font-size: 12.5px;
-      line-height: 1.55;
-      margin: 12px 0;
-    }
-
-    pre code {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      color: inherit;
-    }
-
-    /* Accordions & Tabs */
-    .accordion-item {
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      margin-bottom: 10px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-
-    .accordion-trigger {
-      width: 100%;
-      background: var(--surface-alt);
-      border: 0;
-      padding: 13px 16px;
-      text-align: left;
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .accordion-body {
-      display: none;
-      padding: 14px 16px;
-      font-size: 13.5px;
-      border-top: 1px solid var(--border);
-    }
-
-    .accordion-item.open .accordion-body { display: block; }
-
-    .tab-bar {
+    /* Viva / Jury Q&A Cards */
+    .qa-controls {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    .tab-btn {
-      padding: 7px 13px;
+    .cat-btn {
+      min-height: 36px;
+      padding: 0 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--muted);
+      background: var(--surface-2);
+      color: var(--text-soft);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .cat-btn.active {
       background: var(--teal);
       border-color: var(--teal);
       color: #ffffff;
     }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* SVG Arch Diagram */
-    .diagram-card {
+    .qa-card {
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 14px;
-      padding: 16px;
-      overflow-x: auto;
-      margin: 14px 0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: var(--surface);
     }
 
-    .badge {
+    .qa-trigger {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 15px;
+      background: var(--surface-2);
+      border: 0;
+      text-align: left;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .qa-body {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .qa-card.open .qa-body { display: block; }
+
+    .qa-meta {
       display: inline-block;
+      margin-bottom: 6px;
       padding: 2px 8px;
       border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
       font-size: 11px;
       font-weight: 700;
     }
 
-    .b-teal { background: var(--teal-soft); color: var(--teal); }
-    .b-orange { background: var(--orange-soft); color: #c2410c; }
-    .b-indigo { background: var(--indigo-soft); color: var(--indigo); }
-    html.dark .b-orange { color: #fdba74; }
-    html.dark .b-indigo { color: #a5b4fc; }
+    .qa-trap {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--orange-soft);
+      font-size: 13px;
+    }
+
+    /* Section Footer Nav */
+    .note-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
 
     .backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 35;
+      background: rgba(0, 0, 0, 0.52);
+      z-index: 45;
     }
 
     .backdrop.open { display: block; }
 
-    /* Mobile Responsive */
-    @media (max-width: 960px) {
+    /* Mobile Optimization */
+    @media (max-width: 900px) {
       .sidebar {
         transform: translateX(-100%);
+        width: min(86vw, 310px);
       }
-      .sidebar.open {
-        transform: translateX(0);
+      .sidebar.open { transform: translateX(0); }
+      .main-col { margin-left: 0; }
+      .btn-menu { display: inline-flex; }
+      .topbar { padding: 10px 12px; }
+      .reader { padding: 14px 12px 48px; }
+      .hero-note { padding: 18px 16px; border-radius: 14px; }
+      .note-card { padding: 16px 14px; border-radius: 14px; }
+      .note-head h2 { font-size: 18px; }
+      .topbar-right .hide-xs { display: none; }
+
+      /* Stack table rows cleanly on phones so zero horizontal scrolling needed! */
+      table.mobile-cards,
+      table.mobile-cards thead,
+      table.mobile-cards tbody,
+      table.mobile-cards tr,
+      table.mobile-cards td {
+        display: block;
+        width: 100%;
       }
-      .main-wrap {
-        margin-left: 0;
+      table.mobile-cards thead { display: none; }
+      table.mobile-cards tr {
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
       }
-      .mobile-menu-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+      table.mobile-cards tr:last-child { border-bottom: 0; }
+      table.mobile-cards td {
+        border: 0;
+        padding: 3px 0;
       }
-      .topbar { padding: 10px 14px; }
-      .content { padding: 18px 14px 56px; }
-      .hero-card { padding: 22px 18px; }
-      .study-section { padding: 18px 16px; }
+      table.mobile-cards td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: var(--teal);
+        font-size: 12px;
+      }
     }
 
     @media print {
-      .sidebar, .topbar, .study-check, .tab-bar { display: none !important; }
-      .main-wrap { margin-left: 0 !important; }
-      .accordion-body, .tab-panel { display: block !important; }
-      .study-section { box-shadow: none; break-inside: avoid; }
+      .sidebar, .topbar, .btn-studied, .qa-controls, .note-nav-footer { display: none !important; }
+      .main-col { margin-left: 0 !important; }
+      .qa-body { display: block !important; }
+      .note-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>
 
-  <div class="app-layout">
-    <!-- Collapsible Left Study Menu -->
-    <aside class="sidebar" id="sidebar" aria-label="Study guide navigation">
-      <div class="sidebar-header">
+  <div class="shell">
+    <!-- Collapsible Study Menu -->
+    <aside class="sidebar" id="sidebar" aria-label="Study Notes Menu">
+      <div class="sidebar-head">
         <a href="#top" class="brand">
           <img src="/brand/caresense-mark.png" alt="CARE-SENSE AI" onerror="this.style.display='none'" />
-          <div>
-            <span>CARE-SENSE AI</span>
-            <span class="brand-sub">Team Study Guide</span>
-          </div>
+          <span>
+            CARE-SENSE AI
+            <small id="ui-sidebar-sub">Internal Study Notes</small>
+          </span>
         </a>
-        <button type="button" class="btn" id="closeSidebarBtn" style="display:none">✕</button>
+        <button type="button" class="btn" id="closeSidebarBtn" style="display:none;min-height:34px;padding:0 10px">✕</button>
       </div>
 
       <div class="sidebar-tools">
-        <input
-          type="search"
-          id="studySearch"
-          class="search-box"
-          placeholder="Filter topics (e.g., Modal, U-Net, RBAC)..."
-          aria-label="Filter study topics"
-        />
-        <div class="progress-wrap">
-          <div style="display:flex;justify-content:space-between;">
-            <span>Presentation Prep</span>
-            <strong id="progressLabel">0 / 10 studied</strong>
+        <input type="search" id="searchBox" class="search-input" placeholder="Search notes &amp; Q&amp;A..." aria-label="Search notes" />
+        <div>
+          <div class="progress-meta">
+            <span id="ui-progress-title">Study Progress</span>
+            <strong id="progressText">0 / 8</strong>
           </div>
-          <div class="progress-bar-track">
-            <div class="progress-bar-fill" id="progressFill"></div>
-          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
         </div>
       </div>
 
-      <nav class="sidebar-nav" id="sidebarNav">
+      <nav class="nav-scroll" id="navMenu">
         <div class="menu-group" data-group>
-          <button type="button" class="menu-group-btn" aria-expanded="true">
-            <span>1. Story &amp; Market Fit</span>
-            <span class="chevron">▼</span>
+          <button type="button" class="menu-group-toggle" aria-expanded="true">
+            <span id="grp-1">1. Core Problem &amp; Scope</span>
+            <span class="chev">▼</span>
           </button>
-          <ul class="menu-items">
-            <li><a class="menu-link" href="#sec-pitch" data-sec="sec-pitch"><span>Elevator Pitch &amp; Mission</span><span class="done-dot"></span></a></li>
-            <li><a class="menu-link" href="#sec-problems" data-sec="sec-problems"><span>Market Problems vs Solutions</span><span class="done-dot"></span></a></li>
+          <ul class="menu-group-list">
+            <li><a class="nav-link" href="#sec-overview" data-sec="sec-overview"><span data-i18n="nav_overview">Project Summary &amp; Pitch</span><span class="status-dot"></span></a></li>
+            <li><a class="nav-link" href="#sec-problems" data-sec="sec-problems"><span data-i18n="nav_problems">Market Gap vs Solution</span><span class="status-dot"></span></a></li>
           </ul>
         </div>
 
         <div class="menu-group" data-group>
-          <button type="button" class="menu-group-btn" aria-expanded="true">
-            <span>2. Product &amp; Portals</span>
-            <span class="chevron">▼</span>
+          <button type="button" class="menu-group-toggle" aria-expanded="true">
+            <span id="grp-2">2. System &amp; Workflows</span>
+            <span class="chev">▼</span>
           </button>
-          <ul class="menu-items">
-            <li><a class="menu-link" href="#sec-portals" data-sec="sec-portals"><span>4 Role-Based Portals</span><span class="done-dot"></span></a></li>
-            <li><a class="menu-link" href="#sec-features" data-sec="sec-features"><span>Standout Features &amp; Guardrails</span><span class="done-dot"></span></a></li>
-            <li><a class="menu-link" href="#sec-workflows" data-sec="sec-workflows"><span>How Everything Works (Flows)</span><span class="done-dot"></span></a></li>
+          <ul class="menu-group-list">
+            <li><a class="nav-link" href="#sec-portals" data-sec="sec-portals"><span data-i18n="nav_portals">4 Portals &amp; Core Modules</span><span class="status-dot"></span></a></li>
+            <li><a class="nav-link" href="#sec-workflows" data-sec="sec-workflows"><span data-i18n="nav_workflows">Step-by-Step Workflows</span><span class="status-dot"></span></a></li>
           </ul>
         </div>
 
         <div class="menu-group" data-group>
-          <button type="button" class="menu-group-btn" aria-expanded="true">
-            <span>3. AI Models &amp; ML Ops</span>
-            <span class="chevron">▼</span>
+          <button type="button" class="menu-group-toggle" aria-expanded="true">
+            <span id="grp-3">3. AI Models &amp; Cloud Ops</span>
+            <span class="chev">▼</span>
           </button>
-          <ul class="menu-items">
-            <li><a class="menu-link" href="#sec-models" data-sec="sec-models"><span>Brain Tumour Models &amp; 3D Atlas</span><span class="done-dot"></span></a></li>
-            <li><a class="menu-link" href="#sec-modal" data-sec="sec-modal"><span>Render Fix &amp; Modal Architecture</span><span class="done-dot"></span></a></li>
+          <ul class="menu-group-list">
+            <li><a class="nav-link" href="#sec-ai" data-sec="sec-ai"><span data-i18n="nav_ai">Deep Learning &amp; Gemini AI</span><span class="status-dot"></span></a></li>
+            <li><a class="nav-link" href="#sec-deploy" data-sec="sec-deploy"><span data-i18n="nav_deploy">Render + Modal Architecture</span><span class="status-dot"></span></a></li>
           </ul>
         </div>
 
         <div class="menu-group" data-group>
-          <button type="button" class="menu-group-btn" aria-expanded="true">
-            <span>4. Engineering &amp; Mobile</span>
-            <span class="chevron">▼</span>
+          <button type="button" class="menu-group-toggle" aria-expanded="true">
+            <span id="grp-4">4. Stack, Security &amp; Jury</span>
+            <span class="chev">▼</span>
           </button>
-          <ul class="menu-items">
-            <li><a class="menu-link" href="#sec-stack" data-sec="sec-stack"><span>Tech Stack &amp; Database</span><span class="done-dot"></span></a></li>
-            <li><a class="menu-link" href="#sec-pwa" data-sec="sec-pwa"><span>Mobile PWA &amp; Security/RBAC</span><span class="done-dot"></span></a></li>
-          </ul>
-        </div>
-
-        <div class="menu-group" data-group>
-          <button type="button" class="menu-group-btn" aria-expanded="true">
-            <span>5. Presentation &amp; Viva</span>
-            <span class="chevron">▼</span>
-          </button>
-          <ul class="menu-items">
-            <li><a class="menu-link" href="#sec-viva" data-sec="sec-viva"><span>Jury Q&amp;A + Viva Flashcards</span><span class="done-dot"></span></a></li>
+          <ul class="menu-group-list">
+            <li><a class="nav-link" href="#sec-tech" data-sec="sec-tech"><span data-i18n="nav_tech">Tech Stack, DB &amp; RBAC</span><span class="status-dot"></span></a></li>
+            <li><a class="nav-link" href="#sec-jury" data-sec="sec-jury"><span data-i18n="nav_jury">Jury Panel Q&amp;A Prep</span><span class="status-dot"></span></a></li>
           </ul>
         </div>
       </nav>
     </aside>
 
-    <!-- Main Study Workspace -->
-    <div class="main-wrap" id="top">
+    <!-- Main Study Reader -->
+    <div class="main-col" id="top">
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="mobile-menu-btn" id="openSidebarBtn">☰ Menu</button>
-          <span class="team-pill">Internal Team Study Material · Not in Main Portals</span>
+          <button type="button" class="btn btn-menu" id="openSidebarBtn">☰ Menu</button>
+          <div class="lang-switch" role="group" aria-label="Study language selector">
+            <button type="button" class="lang-btn active" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="hi">Hinglish</button>
+            <button type="button" class="lang-btn" data-lang="bn">Bengalish</button>
+          </div>
         </div>
-        <div class="topbar-actions">
-          <button type="button" class="btn" id="expandAllBtn">Expand All Q&amp;A</button>
-          <button type="button" class="btn" id="themeToggleBtn">🌙 Dark Mode</button>
-          <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print / PDF Notes</button>
+        <div class="topbar-right">
+          <button type="button" class="btn" id="themeBtn">🌙</button>
+          <button type="button" class="btn btn-primary hide-xs" onclick="window.print()">🖨 Print Notes</button>
         </div>
       </header>
 
-      <main class="content">
-        <!-- Hero -->
-        <section class="hero-card">
-          <span class="hero-kicker">Presentation &amp; Architecture Master Guide</span>
-          <h1>CARE-SENSE AI — Complete System Understanding</h1>
-          <p>
-            Everything you need to present, defend, and demo CARE-SENSE AI with full technical confidence:
-            market gaps, hospital-to-home workflows, EfficientNet-B3 + 2D U-Net + Gemini clinical AI,
-            Modal serverless inference, PostgreSQL/SQLite architecture, RBAC guardrails, and installable Mobile PWA.
-          </p>
-          <div class="kpi-strip">
-            <div class="kpi"><strong>4 Portals</strong><span>Doctor · Patient · Reception · Admin</span></div>
-            <div class="kpi"><strong>94.27% Acc</strong><span>EfficientNet-B3 4-Class TTA</span></div>
-            <div class="kpi"><strong>192×192 U-Net</strong><span>2D Lesion Heatmap (thresh 0.35)</span></div>
-            <div class="kpi"><strong>3 Languages</strong><span>English · हिन्दी · বাংলা</span></div>
-            <div class="kpi"><strong>3 Cloud Hosts</strong><span>Render Web/API + Modal ML</span></div>
-          </div>
-        </section>
-
-        <!-- SECTION 1: PITCH -->
-        <section class="study-section" id="sec-pitch" data-title="Elevator Pitch & Mission">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 01 · Executive Story</span>
-              <h2>Elevator Pitch &amp; Core Mission</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-pitch">○ Mark Studied</button>
-          </div>
-
-          <div class="callout">
-            <strong>30-Second Opening Script for Presentation:</strong><br />
-            “Hospital care today breaks at the hospital door. Inpatient EMR, radiology AI, billing, and post-operative home recovery live in disconnected silos—and once a brain surgery or critical patient goes home, doctors lose visibility until an emergency brings them back. <strong>CARE-SENSE AI</strong> unifies hospital operations, clinician-gated Brain Tumour MRI AI decision support, and multilingual post-operative home recovery monitoring in one installable, auditable platform.”
-          </div>
-
-          <div class="grid-2">
-            <div class="card-box">
-              <h4>🎯 Project Classification &amp; Ethics</h4>
-              <p>CARE-SENSE AI is explicitly positioned as a <strong>research &amp; demonstration platform</strong>—not an autonomous diagnostic device. Every AI prediction carries a mandatory disclaimer and stays hidden from patients until a licensed doctor reviews and releases it.</p>
-            </div>
-            <div class="card-box">
-              <h4>🌏 Primary Target Market</h4>
-              <p>Designed around Indian hospital workflows: multilingual UI and voice/text assistant in <strong>English, Hindi (हिन्दी), and Bengali (বাংলা)</strong>, INR Decimal billing, emergency bypass to <strong>112 / 108</strong>, and HL7 FHIR R4 / ABDM-ready data schemas.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 2: MARKET PROBLEMS -->
-        <section class="study-section" id="sec-problems" data-title="Market Problems vs What We Solve">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 02 · Problem Statement Matrix</span>
-              <h2>What Problems Exist in the Market &amp; How We Solve Them</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-problems">○ Mark Studied</button>
-          </div>
-
-          <p>Use this 12-point problem traceability table when explaining <em>why</em> CARE-SENSE AI exists:</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Real-World Market Problem</th><th>How CARE-SENSE AI Solves It</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>1</td><td><strong>Fragmented patient data</strong> across reception, wards, imaging &amp; labs</td><td>Single longitudinal EMR in PostgreSQL/SQLite tying MRN, allergies, SOAP notes, prescriptions, MRI &amp; recovery.</td></tr>
-                <tr><td>2</td><td><strong>Zero visibility after discharge</strong> (hospital-to-home blind spot)</td><td>Discharge seeds Post-Op Recovery Programmes + daily patient check-ins &amp; vitals timeline.</td></tr>
-                <tr><td>3</td><td><strong>Delayed complication detection</strong> (fever, hypoxia, severe pain)</td><td>Deterministic clinician-approved Rules Engine triggers prioritized alerts in Doctor Command Centre.</td></tr>
-                <tr><td>4</td><td><strong>Missing check-ins assumed “healthy”</strong></td><td>Strict rule: <em>Missing Data ≠ Normal Health</em>; missed check-ins generate explicit follow-up alerts.</td></tr>
-                <tr><td>5</td><td><strong>Unsafe black-box AI</strong> shown directly to patients</td><td><code>released_to_patient</code> gate + mandatory doctor review (<code>approved / disagreed / needs_further_study</code>).</td></tr>
-                <tr><td>6</td><td><strong>Double-booked doctors &amp; beds</strong> under concurrent load</td><td>PostgreSQL GIST exclusion constraint on appointment slots + partial unique index on active bed assignments.</td></tr>
-                <tr><td>7</td><td><strong>Language &amp; literacy barriers</strong> for elderly patients</td><td>Full <code>EN / HI / BN</code> UI + elderly-friendly Patient Portal + voice/text assistant with editable transcripts.</td></tr>
-                <tr><td>8</td><td><strong>Medication non-adherence</strong> after discharge</td><td>Versioned doctor-approved Care Plans with multilingual daily task checklists and adherence tracking.</td></tr>
-                <tr><td>9</td><td><strong>Floating-point billing errors</strong></td><td>Exact <code>NUMERIC(12,2)</code> / Python <code>Decimal</code> arithmetic across invoices, taxes, and payments.</td></tr>
-                <tr><td>10</td><td><strong>Medical AI crashes on cheap cloud servers</strong></td><td>Isolated ML inference microservice deployed on Modal Serverless (2 GB RAM, proxy auth, scale-to-zero).</td></tr>
-                <tr><td>11</td><td><strong>No mobile access without app-store friction</strong></td><td>Installable Progressive Web App (PWA) with zero-PHI caching service worker and responsive drawer UI.</td></tr>
-                <tr><td>12</td><td><strong>Vendor lock-in of clinical records</strong></td><td>One-click HL7 FHIR R4 Bundle JSON exporter + CSV registry export + downloadable PDF clinical reports.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- SECTION 3: 4 PORTALS -->
-        <section class="study-section" id="sec-portals" data-title="What Our Project Does — 4 Portals">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 03 · Functional Scope</span>
-              <h2>What Our Project Does — The 4 Role Portals</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-portals">○ Mark Studied</button>
-          </div>
-
-          <p>The platform uses <strong>Open Workspace Mode</strong> for frictionless demos (instant portal access via URL or domain switcher) while FastAPI enforces strict <code>X-CareSense-Role</code> and hospital-scoped RBAC on every API call.</p>
-
-          <div class="grid-2">
-            <div class="card-box">
-              <h4>🩺 Doctor Workspace (<code>/en/doctor</code>)</h4>
-              <ul>
-                <li><strong>Patients &amp; EMR:</strong> View longitudinal timeline, allergies, diagnoses (ICD-10), append-only SOAP notes, and issue prescriptions.</li>
-                <li><strong>Brain Tumour AI Lab:</strong> Upload 2D MRI slices, run Modal PyTorch + Gemini evaluation, inspect red U-Net overlay + 3D Brain Atlas, and approve/disagree before releasing to patient.</li>
-                <li><strong>Recovery Command Centre:</strong> Triage alerts (acknowledge / escalate / resolve) and monitor post-op vitals charts.</li>
-                <li><strong>Care Plans:</strong> Author immutable, versioned wound/diet/activity/medication plans with EN/HI/BN daily tasks.</li>
-              </ul>
-            </div>
-            <div class="card-box">
-              <h4>🧑‍🦱 Patient Portal (<code>/en/patient</code>)</h4>
-              <ul>
-                <li><strong>Daily Recovery Check-In:</strong> Explicit 0–10 pain/fatigue buttons (no false-normal defaults), temperature, SpO2, wound status, medication taken.</li>
-                <li><strong>Today’s Care Plan:</strong> Translated daily tasks and doctor-approved instructions.</li>
-                <li><strong>Appointments &amp; Prescriptions:</strong> Printable summaries and PDF exports; view only <em>clinician-released</em> MRI reports.</li>
-                <li><strong>Voice &amp; Text Assistant:</strong> Speak or type in EN/HI/BN; edit transcript before confirming; automatic <code>112 / 108</code> emergency bypass.</li>
-              </ul>
-            </div>
-            <div class="card-box">
-              <h4>🏥 Receptionist Desk (<code>/en/receptionist</code>)</h4>
-              <ul>
-                <li><strong>Patient Registry:</strong> Register patients with unique MRN, age/sex filter, empty-allergy alert badge, CSV/PDF export.</li>
-                <li><strong>Appointments &amp; OPD Queue:</strong> Conflict-checked scheduling (<code>409 Conflict</code> on overlap) &amp; daily token queue.</li>
-                <li><strong>Wards &amp; Beds:</strong> Concurrency-guarded inpatient bed allocation and discharge coordination.</li>
-                <li><strong>Billing:</strong> Line-item invoices, payments, and receipts using Decimal precision. Strictly blocked from clinical SOAP notes and MRI AI data.</li>
-              </ul>
-            </div>
-            <div class="card-box">
-              <h4>🛡️ Hospital Administrator (<code>/en/admin</code>)</h4>
-              <ul>
-                <li><strong>Live Analytics Suite:</strong> 6 real database-driven charts (patient registrations, demographics, department workload, ICD-10 disease distribution, imaging status, recovery adherence).</li>
-                <li><strong>Departments &amp; Beds Config:</strong> Manage hospital topology and capacity.</li>
-                <li><strong>Automation Runner:</strong> Trigger due check-in reminders and inspect <code>AutomationJobLog</code>.</li>
-                <li><strong>Audit &amp; FHIR Interop:</strong> Review append-only audit/access logs and export HL7 FHIR R4 Bundles.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 4: STANDOUT FEATURES -->
-        <section class="study-section" id="sec-features" data-title="Best Features & Clinical Guardrails">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 04 · Key Differentiators</span>
-              <h2>Best Features &amp; Non-Negotiable Safety Guardrails</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-features">○ Mark Studied</button>
-          </div>
-
-          <div class="grid-3">
-            <div class="card-box">
-              <h4>🔒 Pre-Review Patient Hold</h4>
-              <p>Unreviewed MRI AI findings stay strictly hidden from the Patient Portal until a doctor signs off with <code>released_to_patient = true</code>.</p>
-            </div>
-            <div class="card-box">
-              <h4>⚖️ Deterministic Rules Engine</h4>
-              <p>Every clinical alert rule requires a <code>clinician_approved_by</code> foreign key (e.g., <code>pain &gt;= 7</code>, <code>temp &gt; 38.0°C</code>, <code>SpO2 &lt; 94%</code>)—zero opaque black-box alerts.</p>
-            </div>
-            <div class="card-box">
-              <h4>⏱️ Dual Timestamps</h4>
-              <p>Vitals &amp; check-ins store both <code>measured_at</code> (when patient measured) and <code>submitted_at</code> (when uploaded), plus <code>source_type</code>.</p>
-            </div>
-            <div class="card-box">
-              <h4>🚨 Non-AI Emergency Bypass</h4>
-              <p>Red-flag symptoms (chest pain, breathing distress, stroke signs) bypass AI reasoning immediately and surface India <code>112 / 108</code> emergency actions.</p>
-            </div>
-            <div class="card-box">
-              <h4>📄 Native PDF Clinical Reports</h4>
-              <p>One-click client-side PDF export (<code>jsPDF</code>) across EMR, MRI Lab, Billing, Recovery, and Admin Analytics with disclaimers.</p>
-            </div>
-            <div class="card-box">
-              <h4>🧬 HL7 FHIR R4 Bundle Export</h4>
-              <p>Converts relational patient, encounter, observation, medication, and diagnostic records into standard FHIR R4 JSON bundles.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 5: WORKFLOWS -->
-        <section class="study-section" id="sec-workflows" data-title="How Everything Works — Workflows">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 05 · End-to-End Mechanics</span>
-              <h2>How Things Work — Interactive Workflows &amp; Architecture</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-workflows">○ Mark Studied</button>
-          </div>
-
-          <div class="diagram-card">
-            <svg viewBox="0 0 920 210" width="100%" role="img" aria-label="CARE-SENSE AI End-to-End System Architecture Diagram">
-              <defs>
-                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
-                </marker>
-              </defs>
-              <!-- Nodes -->
-              <rect x="16" y="55" width="165" height="90" rx="12" fill="#0f2942" stroke="#2dd4bf" stroke-width="1.5" />
-              <text x="98" y="88" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Next.js 16 PWA</text>
-              <text x="98" y="108" text-anchor="middle" fill="#cbd5e1" font-size="11">Render Web (EN/HI/BN)</text>
-              <text x="98" y="125" text-anchor="middle" fill="#5eead4" font-size="10">Runtime /api/[...path]</text>
-
-              <rect x="240" y="55" width="185" height="90" rx="12" fill="#0d4b4a" stroke="#2dd4bf" stroke-width="1.5" />
-              <text x="332" y="88" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">FastAPI API</text>
-              <text x="332" y="108" text-anchor="middle" fill="#cbd5e1" font-size="11">Render API (RBAC + EMR)</text>
-              <text x="332" y="125" text-anchor="middle" fill="#5eead4" font-size="10">Cold-start retry + Audit</text>
-
-              <rect x="485" y="16" width="175" height="72" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
-              <text x="572" y="45" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">PostgreSQL / SQLite</text>
-              <text x="572" y="64" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Alembic + Decimal + Locks</text>
-
-              <rect x="485" y="114" width="185" height="78" rx="12" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5" />
-              <text x="577" y="143" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Modal Serverless ML</text>
-              <text x="577" y="161" text-anchor="middle" fill="#ddd6fe" font-size="10.5">EfficientNet-B3 + 2D U-Net</text>
-              <text x="577" y="177" text-anchor="middle" fill="#fdba74" font-size="10">2GB RAM · Proxy Auth</text>
-
-              <rect x="728" y="114" width="174" height="78" rx="12" fill="#431407" stroke="#fb923c" stroke-width="1.5" />
-              <text x="815" y="143" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Modal Volume</text>
-              <text x="815" y="161" text-anchor="middle" fill="#fed7aa" font-size="10.5">caresense-ml-artifacts</text>
-              <text x="815" y="177" text-anchor="middle" fill="#fdba74" font-size="10">SHA-256 Verified .pt</text>
-
-              <rect x="728" y="16" width="174" height="72" rx="12" fill="#172554" stroke="#60a5fa" stroke-width="1.5" />
-              <text x="815" y="45" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Gemini Multimodal</text>
-              <text x="815" y="64" text-anchor="middle" fill="#bfdbfe" font-size="10.5">Grounded Clinical Eval</text>
-
-              <!-- Arrows -->
-              <line x1="181" y1="100" x2="236" y2="100" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)" />
-              <line x1="425" y1="80" x2="481" y2="55" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)" />
-              <line x1="425" y1="120" x2="481" y2="150" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)" />
-              <line x1="660" y1="52" x2="724" y2="52" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)" />
-              <line x1="670" y1="153" x2="724" y2="153" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)" />
-            </svg>
-          </div>
-
-          <div class="tab-bar" role="tablist">
-            <button type="button" class="tab-btn active" data-tab="flow-mri">1. MRI AI Pipeline</button>
-            <button type="button" class="tab-btn" data-tab="flow-recovery">2. Recovery &amp; Rules</button>
-            <button type="button" class="tab-btn" data-tab="flow-hms">3. Hospital Ops &amp; Beds</button>
-            <button type="button" class="tab-btn" data-tab="flow-voice">4. Voice Assistant</button>
-          </div>
-
-          <div class="tab-panel active" id="flow-mri">
-            <ol>
-              <li><strong>Upload &amp; Validate:</strong> Doctor uploads 2D MRI (PNG/JPEG, &le;10 MB, &le;25 MP). <code>imaging_router.py</code> checks magic bytes (<code>\x89PNG</code> / <code>\xff\xd8\xff</code>) and Pillow integrity, computes SHA-256, and writes to private storage.</li>
-              <li><strong>Authenticated Dispatch:</strong> API checks active <code>ModelVersion</code> (honestly fails with <code>blocked_missing_artifact</code> if unconfigured), then posts bytes in-memory to Modal <code>/predict</code> with <code>Modal-Key</code> &amp; <code>Modal-Secret</code> headers and 2 cold-start retries.</li>
-              <li><strong>Dual-Model Inference:</strong> Modal runs 4-view TTA EfficientNet-B3 classification + 2D U-Net segmentation, returns probabilities, area/volume, conflict flag, and base64 red heatmap overlay—without storing or logging raw MRI bytes in Modal.</li>
-              <li><strong>Gemini Grounded Evaluation &amp; Sign-Off:</strong> API optionally calls Gemini with the image + overlay + exact PyTorch JSON. Job enters <code>awaiting_review</code>; only after Doctor approves with <code>released_to_patient = true</code> can the patient view it.</li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" id="flow-recovery">
-            <ol>
-              <li><strong>Programme Enrollment:</strong> Post-op surgery/discharge creates a <code>RecoveryProgramme</code> and versioned <code>CarePlan</code> with multilingual tasks (<code>EN/HI/BN</code>).</li>
-              <li><strong>Patient Check-In:</strong> Patient explicitly selects pain (0–10), fatigue, temperature, SpO2, wound status, and medication adherence; server stores both <code>measured_at</code> and <code>submitted_at</code>.</li>
-              <li><strong>Deterministic Rules Evaluation:</strong> Engine checks clinician-approved thresholds (<code>pain_score &gt;= 7</code>, <code>temperature_c &gt; 38.0</code>, <code>spo2_percent &lt; 94</code>, missed medication) and creates <code>ClinicalAlert</code> rows.</li>
-              <li><strong>Clinician Action:</strong> Doctor triages alerts (acknowledge → escalate → resolve) and updates Care Plan version without overwriting historical versions.</li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" id="flow-hms">
-            <ol>
-              <li><strong>Registration &amp; Search:</strong> Receptionist creates unique MRN, captures demographics/allergies, filters by age/sex, and exports CSV/PDF.</li>
-              <li><strong>Conflict-Free Scheduling:</strong> Overlapping doctor slots return <code>HTTP 409</code> at both service and PostgreSQL GIST exclusion layers.</li>
-              <li><strong>Concurrency-Safe Beds:</strong> Bed allocation uses partial unique indexing (<code>WHERE released_at IS NULL</code>) returning <code>HTTP 409</code> on simultaneous claims.</li>
-              <li><strong>Decimal Billing:</strong> Invoices calculate subtotal, tax, total, and payments with Python <code>Decimal</code> (never floating-point).</li>
-            </ol>
-          </div>
-
-          <div class="tab-panel" id="flow-voice">
-            <ol>
-              <li><strong>Multilingual Input:</strong> Browser Web Speech API (or direct text fallback) captures English, Hindi, or Bengali; user always sees and can edit the transcript before sending.</li>
-              <li><strong>Emergency Guardrail:</strong> Emergency phrases immediately bypass normal chat and show <code>112 / 108</code> emergency guidance.</li>
-              <li><strong>Safety Refusal:</strong> Requests to prescribe or change dosages are deterministically refused.</li>
-              <li><strong>Confirmation Gate:</strong> Symptom/check-in intents prepare a structured confirmation card—nothing writes to the database until the user confirms.</li>
-            </ol>
-          </div>
-        </section>
-
-        <!-- SECTION 6: AI MODELS -->
-        <section class="study-section" id="sec-models" data-title="AI & Deep Learning Models Used">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 06 · Model Cards &amp; Math</span>
-              <h2>AI Models, Preprocessing Parity &amp; 3D Brain Atlas</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-models">○ Mark Studied</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Model / Component</th><th>Architecture &amp; Size</th><th>Input &amp; Preprocessing</th><th>Outputs &amp; Metrics</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Tumour Classifier</strong><br /><span class="badge b-teal">tumor_classifier.pt</span></td>
-                  <td>PyTorch <code>EfficientNet-B3</code><br /><strong>10,702,380</strong> parameters</td>
-                  <td>Grayscale &rarr; 3-ch RGB, <strong>4-view TTA</strong>: Resize <code>224×224</code> &amp; <code>256×256</code> CenterCrop(224), each with &amp; without horizontal flip; <code>NORM([0.485,0.485,0.485], [0.229,0.229,0.229])</code></td>
-                  <td>4 classes: <code>glioma</code>, <code>meningioma</code>, <code>no_tumor</code>, <code>pituitary</code>.<br /><strong>94.27% accuracy</strong> on 489-image patient-wise test set.</td>
-                </tr>
-                <tr>
-                  <td><strong>Lesion Segmentation</strong><br /><span class="badge b-teal">tumor_segmentation_unet.pt</span></td>
-                  <td>PyTorch <code>2D U-Net (base=24)</code><br /><strong>4,367,641</strong> parameters</td>
-                  <td>1-channel grayscale, 1–99th percentile intensity clipping on non-zero foreground, bilinear resize to <code>192×192</code>, sigmoid threshold <code>0.35</code> (calibrated in <code>threshold.json</code>)</td>
-                  <td>Binary lesion mask, pixel area, estimated volume (<code>area_px × 5.0 / 1000.0 cm³</code>), red heatmap overlay PNG.<br /><strong>0.488 mean / 0.546 median 3D Dice</strong> (100 cases).</td>
-                </tr>
-                <tr>
-                  <td><strong>Clinical Evaluator</strong><br /><span class="badge b-indigo">Gemini Multimodal</span></td>
-                  <td><code>gemini-3.5-flash-lite</code> (configurable; automatic fallback to <code>trained_model_only</code>)</td>
-                  <td>Original MRI slice + red U-Net overlay + exact JSON probabilities, threshold &amp; conflict flags</td>
-                  <td>Structured JSON summary, classification assessment, imaging observations, next steps (never autonomous diagnosis).</td>
-                </tr>
-                <tr>
-                  <td><strong>3D Anatomical Atlas</strong><br /><span class="badge b-orange">Allen HRA · CC BY 4.0</span></td>
-                  <td>NIH 3D <code>3DPX-020960</code> GLB (<code>283</code> anatomical meshes)</td>
-                  <td>Three.js / React Three Fiber (<code>dpr [1,1.5]</code>, viewport-gated <code>frameloop</code>, Ghost Cortex toggle, desktop only) + 2D SVG fallback</td>
-                  <td>Interactive neuroanatomical reference only (strictly NOT a patient MRI reconstruction).</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="callout warn">
-            <strong>Important Clinical Limitation to Mention in Viva:</strong> On plain non-contrast T1 MRI slices, the U-Net may detect a lesion (<code>mask_positive = true</code>) while the 2D classifier predicts <code>no_tumor</code>. Instead of hiding this, <code>BrainTumorPyTorchAdapter</code> explicitly flags <code>conflict_detected = true</code> and changes the display label to <strong>“UNDETERMINED (mask positive, type uncertain)”</strong>, advising clinician review on T1c contrast-enhanced slices.
-          </div>
-        </section>
-
-        <!-- SECTION 7: RENDER FAILURE & MODAL -->
-        <section class="study-section" id="sec-modal" data-title="Why Render Failed & Modal Serverless ML">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 07 · DevOps &amp; ML Deployment</span>
-              <h2>Why Render ML Failed &amp; How Modal Fixed It</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-modal">○ Mark Studied</button>
-          </div>
-
-          <div class="grid-2">
-            <div class="card-box">
-              <h4>❌ Why Existing Render ML Failed</h4>
-              <ul>
-                <li><strong>Missing PyTorch:</strong> Commit <code>df9a148</code> moved <code>torch</code>/<code>torchvision</code> to an optional extra for Vercel's 500 MB limit, so Render's <code>pip install .</code> installed no PyTorch.</li>
-                <li><strong>Gitignored Weights:</strong> <code>.gitignore</code> excludes <code>services/ml/artifacts/*.pt</code>, so Render had no model weights.</li>
-                <li><strong>512 MB RAM OOM:</strong> Render Free Tier (512 MB RAM) cannot hold PyTorch + EfficientNet-B3 + U-Net + 4-view TTA tensors.</li>
-                <li><strong>UTF-8 BOM Bug:</strong> <code>manifest.json</code> had a BOM causing <code>seed.py</code> to skip activating the model version (fixed with <code>utf-8-sig</code> + BOM strip).</li>
-              </ul>
-            </div>
-            <div class="card-box">
-              <h4>✅ How Modal Serverless Solves It</h4>
-              <ul>
-                <li><strong>Right-Sized Compute:</strong> <code>cpu=1.0</code>, <code>memory=2048</code> (2 GiB RAM), <strong>no GPU</strong> (CPU inference takes ~1s and saves ~8.5× cost to stay within Modal's $30/mo Starter free credits).</li>
-                <li><strong>Scale-to-Zero:</strong> <code>min_containers=0</code>, <code>scaledown_window=120s</code>, <code>max_containers=2</code>, <code>@modal.concurrent(max_inputs=2, target_inputs=1)</code>.</li>
-                <li><strong>Modal Volume:</strong> Persistent <code>caresense-ml-artifacts</code> volume holds SHA-256 verified <code>.pt</code> weights synced via <code>modal_app.py --from-drive</code>.</li>
-                <li><strong>Proxy Authentication:</strong> <code>@modal.asgi_app(requires_proxy_auth=True)</code> blocks unauthenticated hits with <code>401</code> at Modal's edge before spinning up containers.</li>
-              </ul>
-            </div>
-          </div>
-
-          <h3>API ↔ Modal Environment Variables</h3>
-          <pre><code># Render (care-sense-api) Environment Variables
-ML_SERVICE_URL=https://&lt;workspace&gt;--care-sense-ml-braintumorinferenceservice-web-app.modal.run
-ML_MODAL_KEY=wk-...          # Sent as Modal-Key header
-ML_MODAL_SECRET=ws-...       # Sent as Modal-Secret header
-ML_REQUEST_TIMEOUT_SECONDS=90
-ML_HEALTH_TIMEOUT_SECONDS=15
-ML_COLD_START_RETRIES=2      # Exponential backoff on transient 502/503/504 or cold-start timeout</code></pre>
-        </section>
-
-        <!-- SECTION 8: TECH STACK & DB -->
-        <section class="study-section" id="sec-stack" data-title="Complete Tech Stack & Database">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 08 · Engineering Stack</span>
-              <h2>Full Tech Stack &amp; Database Schema</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-stack">○ Mark Studied</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Workspace</th><th>Frameworks &amp; Libraries</th><th>Purpose &amp; Highlights</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>apps/web</code></td>
-                  <td>Next.js <code>16.5.1</code> (Turbopack), React <code>19.3.1</code>, TypeScript, Tailwind CSS v4, <code>shadcn/ui</code> (<code>@base-ui/react</code>), <code>next-intl</code>, TanStack Query v5 &amp; Table v9, Recharts, Motion, GSAP 3, Three.js, <code>jsPDF</code></td>
-                  <td>Multilingual SSR/CSR web app + PWA, runtime <code>/api/[...path]</code> proxy to Render API, 6-chart Analytics Suite, PDF report generation, WCAG 2.2 AA accessibility.</td>
-                </tr>
-                <tr>
-                  <td><code>services/api</code></td>
-                  <td>FastAPI <code>0.168+</code>, Pydantic v2, SQLAlchemy <code>2.1+</code> async, Alembic <code>1.20+</code>, <code>asyncpg</code>, <code>aiosqlite</code>, <code>pwdlib[argon2]</code>, Pillow, HTTPX</td>
-                  <td>Modular monolith handling all RBAC, EMR, appointments, bed locks, Decimal billing, MRI job orchestration, recovery rules engine, assistant &amp; FHIR export.</td>
-                </tr>
-                <tr>
-                  <td><code>services/ml</code></td>
-                  <td>Modal SDK <code>1.7.0</code>, PyTorch <code>2.6+cpu</code>, torchvision <code>0.21+cpu</code>, NumPy, Pillow, FastAPI</td>
-                  <td>Isolated inference service exposing <code>/health</code>, <code>/ready</code>, and <code>/predict</code> with bounded 10 MB streaming reads &amp; zero disk storage of medical images.</td>
-                </tr>
-                <tr>
-                  <td><code>services/worker</code></td>
-                  <td>Celery <code>5.7+</code>, Redis <code>8.2+</code>, Pydantic Settings</td>
-                  <td>Idempotent scheduled reminder worker (or Vercel/API-triggered due job runner when Redis is absent).</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>7 Core Database Domains</h3>
-          <div class="grid-3">
-            <div class="card-box"><h4>1. Identity &amp; Org</h4><p><code>hospitals</code>, <code>users</code>, <code>roles</code>, <code>departments</code>, <code>doctors</code>, <code>access_logs</code>, <code>audit_logs</code></p></div>
-            <div class="card-box"><h4>2. Longitudinal EMR</h4><p><code>patients</code>, <code>allergies</code>, <code>encounters</code>, <code>clinical_notes</code>, <code>diagnoses</code>, <code>prescriptions</code></p></div>
-            <div class="card-box"><h4>3. Operations &amp; Beds</h4><p><code>appointments</code>, <code>queue_entries</code>, <code>wards</code>, <code>beds</code>, <code>admissions</code>, <code>bed_assignments</code>, <code>surgeries</code></p></div>
-            <div class="card-box"><h4>4. Medical AI</h4><p><code>model_registry</code>, <code>model_versions</code>, <code>imaging_studies</code>, <code>imaging_files</code>, <code>inference_jobs</code>, <code>model_predictions</code>, <code>prediction_reviews</code></p></div>
-            <div class="card-box"><h4>5. Recovery &amp; Care</h4><p><code>recovery_programmes</code>, <code>recovery_checkins</code>, <code>vital_measurements</code>, <code>care_plans</code>, <code>care_plan_versions</code>, <code>care_tasks</code></p></div>
-            <div class="card-box"><h4>6. Escalation &amp; Billing</h4><p><code>clinical_rules</code>, <code>clinical_alerts</code>, <code>notifications</code>, <code>automation_job_logs</code>, <code>invoices</code>, <code>invoice_items</code>, <code>payments</code></p></div>
-          </div>
-        </section>
-
-        <!-- SECTION 9: MOBILE PWA & SECURITY -->
-        <section class="study-section" id="sec-pwa" data-title="Mobile PWA & Security RBAC">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 09 · Mobile &amp; Security</span>
-              <h2>Mobile Application (PWA) &amp; Security Hardening</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-pwa">○ Mark Studied</button>
-          </div>
-
-          <div class="grid-2">
-            <div class="card-box">
-              <h4>📱 Mobile PWA Architecture</h4>
-              <ul>
-                <li><strong>Manifest (<code>/manifest.webmanifest</code>):</strong> Standalone display mode, <code>id: "/"</code>, <code>start_url: "/en"</code>, 192/512/maskable/Apple icons, and 4 portal shortcuts.</li>
-                <li><strong>Service Worker (<code>/sw.js</code>):</strong> Registers immediately on mount (doesn't wait for the 12 MB 3D brain download), caches static assets &amp; <code>/offline.html</code>, and <strong>strictly bypasses all <code>/api/</code> endpoints</strong> so zero PHI is cached.</li>
-                <li><strong>Global Install Capture (<code>pwa-install.ts</code>):</strong> Root-level listener stores <code>beforeinstallprompt</code> across route transitions and closed drawers.</li>
-                <li><strong>Mobile UX:</strong> Single-row app bar + slide-over drawer for Domain/Language/Theme switching; horizontal touch sliders &amp; collapsible workflow steps; 3D brain model unmounted below <code>768px</code>.</li>
-              </ul>
-            </div>
-            <div class="card-box">
-              <h4>🛡️ Security &amp; Privacy Controls</h4>
-              <ul>
-                <li><strong>Backend RBAC Isolation:</strong> Receptionist blocked from clinical notes &amp; MRI; Admin blocked from raw clinical note snooping; Patient restricted to own released records.</li>
-                <li><strong>Upload Safety:</strong> 10 MB limit (<code>413</code>), PNG/JPEG magic-byte check, Pillow decompression-bomb guard (<code>MAX_IMAGE_PIXELS = 25M</code>).</li>
-                <li><strong>Zero ML PHI Retention:</strong> Modal ML processes images strictly in RAM (<code>io.BytesIO</code>) with <code>Cache-Control: no-store</code> and <code>X-Content-Type-Options: nosniff</code>.</li>
-                <li><strong>Auditability:</strong> Sensitive reads write to <code>AccessLog</code> with request <code>trace_id</code>; state mutations write to immutable audit logs.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 10: VIVA & PRESENTATION Q&A -->
-        <section class="study-section" id="sec-viva" data-title="Presentation Viva Q&A Flashcards">
-          <div class="section-head">
-            <div>
-              <span class="section-tag">Section 10 · Jury &amp; Viva Prep</span>
-              <h2>Expected Presentation Questions &amp; Winning Answers</h2>
-            </div>
-            <button type="button" class="study-check" data-check="sec-viva">○ Mark Studied</button>
-          </div>
-
-          <div class="accordion-item open">
-            <button type="button" class="accordion-trigger">
-              <span>Q1. Is CARE-SENSE AI a certified medical device? Can patients rely on the AI diagnosis directly?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              <strong>No.</strong> It is a research and decision-support platform. Every MRI result carries a mandatory preliminary disclaimer, and an architectural gate (<code>released_to_patient</code>) blocks patients from seeing any AI finding until a licensed clinician reviews and explicitly approves its release.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q2. Why did you deploy the ML model on Modal instead of keeping everything on Render?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              Render's Free Tier caps RAM at 512 MB, which causes OOM crashes when loading PyTorch, EfficientNet-B3 (10.7M params), 2D U-Net (4.37M params), and 4-view TTA tensors. Modal gives us an isolated 2 GB RAM / 1 CPU serverless container that scales to zero when idle ($0 idle cost, staying inside Modal's $30/mo free credits) and uses Proxy Authentication (<code>Modal-Key</code> / <code>Modal-Secret</code>) so only our Render API can call it.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q3. Why use CPU on Modal instead of a GPU?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              A single 2D MRI slice with 4-view EfficientNet-B3 TTA and 192×192 U-Net runs in ~1 second on 1 CPU core. CPU compute on Modal costs roughly 8.5× less per second than a T4 GPU and has faster cold-start initialization without ~3.5 GB CUDA libraries.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q4. What happens if the classifier says “no_tumor” but the U-Net highlights a lesion?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              This is a known domain behavior on non-contrast plain-T1 scans. Instead of silently picking one, our adapter sets <code>conflict_detected = true</code> and outputs <code>UNDETERMINED (mask positive, type uncertain)</code> so the clinician knows to inspect T1 contrast-enhanced (T1c) slices.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q5. How do you prevent race conditions like double-booking a doctor or assigning the same bed twice?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              We enforce concurrency guards at the database layer—not just Python checks. Appointments use a PostgreSQL <code>GIST</code> exclusion constraint over <code>tstzrange(scheduled_start, scheduled_end)</code>, and beds use a partial unique index <code>CREATE UNIQUE INDEX ... ON bed_assignments(bed_id) WHERE released_at IS NULL</code>, returning <code>409 Conflict</code> cleanly.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q6. Why didn't you use AI/ML for the post-operative alert rules?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              Because no de-identified clinical post-op outcomes dataset was supplied, fabricating an ML risk score would be clinically dishonest. Instead, we built a transparent, deterministic Rules Engine where every rule is explicitly approved by a clinician (<code>clinician_approved_by</code>) and auditable.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q7. How do you ensure the PWA doesn't leak patient medical data offline?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              Our service worker (<code>public/sw.js</code>) only caches static UI assets (<code>/_next/static/</code>, <code>/icons/</code>, <code>/brand/</code>, <code>/offline.html</code>) and explicitly skips all <code>/api/</code> requests, ensuring protected health information (PHI) and MRI scans are never written to browser CacheStorage.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger">
-              <span>Q8. Why is the 3D brain disabled on mobile landing view?</span>
-              <span>+</span>
-            </button>
-            <div class="accordion-body">
-              The Allen Human Reference Atlas GLB is ~12 MB with 283 meshes. Unmounting it below <code>768px</code> prevents heavy mobile data usage and WebGL lag, while desktop/clinician users still get the full 3D atlas on landing and inside the MRI AI Lab (with a 2D SVG fallback if WebGL is unavailable).
-            </div>
-          </div>
-        </section>
+      <main class="reader" id="readerRoot">
+        <!-- Rendered dynamically by language script below -->
       </main>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_THEME = "caresense-study-theme";
-      const STORAGE_STUDIED = "caresense-study-done";
+      const NOTES = {
+        en: {
+          heroPill: "Team Internal Study & Viva Notes",
+          heroTitle: "CARE-SENSE AI — Structured Project Notes",
+          heroDesc: "Focused, presentation-ready study material covering what the system builds, market problems solved, hospital + AI + recovery workflows, deep learning models, Modal + Render cloud architecture, RBAC security, and Jury Panel Q&A.",
+          markDone: "✓ Studied",
+          markTodo: "○ Mark Studied",
+          prevBtn: "← Previous Section",
+          nextBtn: "Next Section →",
+          navLabels: {
+            nav_overview: "Project Summary & Pitch",
+            nav_problems: "Market Gap vs Solution",
+            nav_portals: "4 Portals & Core Modules",
+            nav_workflows: "Step-by-Step Workflows",
+            nav_ai: "Deep Learning & Gemini AI",
+            nav_deploy: "Render + Modal Architecture",
+            nav_tech: "Tech Stack, DB & RBAC",
+            nav_jury: "Jury Panel Q&A Prep"
+          },
+          sections: [
+            {
+              id: "sec-overview",
+              kicker: "Note 01 · Core Definition",
+              title: "Project Summary & 30-Second Pitch",
+              html: `
+                <div class="takeaway">
+                  <strong>Memorize This 30-Second Pitch:</strong><br />
+                  “Today, hospital software stops working the moment a patient is discharged. EMR, Brain MRI AI, bed management, and post-surgery home care are disconnected. <strong>CARE-SENSE AI</strong> unifies hospital operations, clinician-gated Brain Tumour MRI decision support, and multilingual post-operative home recovery monitoring in one auditable platform.”
+                </div>
+                <div class="note-block">
+                  <h3>📌 Key Facts to State Upfront</h3>
+                  <ul class="note-list">
+                    <li><strong>Classification:</strong> Research &amp; software demonstration platform — explicitly <em>not</em> an autonomous medical diagnosis device.</li>
+                    <li><strong>3 Connected Pillars:</strong> (1) Core Hospital Management System (HMS), (2) Brain Tumour MRI AI Lab, (3) Post-Operative Home Recovery + Rules Engine + Multilingual Assistant.</li>
+                    <li><strong>4 Roles:</strong> <code>Doctor</code>, <code>Patient</code>, <code>Receptionist</code>, and <code>Hospital Administrator</code> with strict backend RBAC isolation.</li>
+                    <li><strong>Multilingual Accessibility:</strong> Full platform &amp; assistant support in <strong>English, Hindi (हिन्दी), and Bengali (বাংলা)</strong>, plus installable mobile PWA.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-problems",
+              kicker: "Note 02 · Why This Project Matters",
+              title: "Market Problems vs CARE-SENSE AI Solutions",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Market Problem</th><th>Exact CARE-SENSE AI Solution</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Problem"><strong>Fragmented EMR across hospital desks</strong></td><td data-label="Solution">Single longitudinal PostgreSQL/SQLite EMR linking MRN, allergies, SOAP notes, diagnoses, prescriptions, MRI &amp; recovery.</td></tr>
+                      <tr><td data-label="Problem"><strong>Post-discharge blind spot</strong> (complications missed at home)</td><td data-label="Solution">Surgery/discharge enrolls patient into a <code>RecoveryProgramme</code> with daily vitals &amp; symptom check-ins.</td></tr>
+                      <tr><td data-label="Problem"><strong>Missing check-ins assumed healthy</strong></td><td data-label="Solution">Rule: <em>Missing Data ≠ Normal Health</em>. Unsubmitted check-ins trigger follow-up alerts in Doctor Command Centre.</td></tr>
+                      <tr><td data-label="Problem"><strong>Unsafe AI outputs shown directly to patients</strong></td><td data-label="Solution">Mandatory <code>released_to_patient</code> gate; patients see MRI findings only after doctor review &amp; approval.</td></tr>
+                      <tr><td data-label="Problem"><strong>Concurrent double-booking of doctors &amp; beds</strong></td><td data-label="Solution">DB-level guards: PostgreSQL GIST exclusion on appointment time ranges + partial unique index on active beds (<code>HTTP 409</code>).</td></tr>
+                      <tr><td data-label="Problem"><strong>Language &amp; elderly usability barriers</strong></td><td data-label="Solution">EN/HI/BN UI, explicit 0–10 tap buttons (no false-normal default), editable voice transcript + text fallback, and mobile PWA.</td></tr>
+                      <tr><td data-label="Problem"><strong>Billing float inaccuracies &amp; data lock-in</strong></td><td data-label="Solution">Exact <code>Decimal</code> / <code>NUMERIC(12,2)</code> billing + one-click <strong>HL7 FHIR R4 Bundle</strong> JSON, CSV, and PDF exports.</td></tr>
+                    </tbody>
+                  </table>
+                </div>`
+            },
+            {
+              id: "sec-portals",
+              kicker: "Note 03 · Functional Architecture",
+              title: "What Each of the 4 Portals Does",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>🩺 Doctor (<code>/doctor</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Patients &amp; EMR:</strong> Longitudinal chart, allergies, ICD-10 diagnoses, append-only SOAP notes, prescriptions.</li>
+                      <li><strong>Brain Tumour AI Lab:</strong> Upload PNG/JPEG MRI, run Modal PyTorch + Gemini eval, review red U-Net overlay, approve/disagree &amp; release to patient.</li>
+                      <li><strong>Recovery Command:</strong> Acknowledge, escalate, or resolve clinical alerts; inspect vitals trends.</li>
+                      <li><strong>Care Plans:</strong> Author immutable versioned wound/diet/activity/medication plans &amp; EN/HI/BN tasks.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🧑‍🦱 Patient (<code>/patient</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Daily Check-In:</strong> Explicit pain/fatigue (0–10), temperature, SpO2, wound status, medication taken.</li>
+                      <li><strong>Care Plan &amp; Rx:</strong> View today’s translated tasks, doctor-approved prescriptions &amp; released MRI reports.</li>
+                      <li><strong>Voice &amp; Text Assistant:</strong> EN/HI/BN speech/text assistant with editable transcript &amp; confirmation gate; instant <code>112/108</code> emergency bypass.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🏥 Receptionist (<code>/receptionist</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Registry:</strong> Register unique MRN, filter by age/sex, spot empty-allergy warnings, export CSV/PDF.</li>
+                      <li><strong>Scheduling &amp; Queue:</strong> Conflict-free appointments (<code>409</code> guard) &amp; live OPD token queue.</li>
+                      <li><strong>Wards/Beds &amp; Billing:</strong> Lock-safe bed allocation, discharge &amp; Decimal invoicing. <em>Strictly blocked from clinical notes &amp; MRI data.</em></li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🛡️ Hospital Admin (<code>/admin</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>6-Chart Analytics Suite:</strong> Live DB metrics (registrations, demographics, departments, ICD-10, imaging, recovery adherence).</li>
+                      <li><strong>Operations &amp; Governance:</strong> Departments, beds, model registry, due-reminder automation runner (<code>AutomationJobLog</code>).</li>
+                      <li><strong>Audit &amp; Interop:</strong> Append-only audit logs &amp; HL7 FHIR R4 Bundle exporter.</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-workflows",
+              kicker: "Note 04 · Internal Mechanics",
+              title: "Step-by-Step System Workflows",
+              html: `
+                <div class="note-block">
+                  <h3>1️⃣ Brain Tumour MRI Inference &amp; Review Workflow</h3>
+                  <ol class="note-list">
+                    <li><strong>Upload &amp; Validation:</strong> Doctor uploads 2D PNG/JPEG (&le;10 MB, &le;25 MP). FastAPI checks magic bytes + Pillow integrity, computes SHA-256, and stores privately.</li>
+                    <li><strong>Gate Check:</strong> Backend verifies active <code>ModelVersion</code>; if weights are absent, job honestly fails as <code>blocked_missing_artifact</code>.</li>
+                    <li><strong>Modal Inference:</strong> FastAPI streams bytes in-memory to Modal <code>/predict</code> using <code>Modal-Key</code> &amp; <code>Modal-Secret</code> headers and up to 2 cold-start retries.</li>
+                    <li><strong>Dual Output + Gemini:</strong> Modal returns 4-class probabilities, U-Net lesion mask area/volume, conflict flag, and base64 red overlay. Gemini adds structured clinical commentary (falling back cleanly to <code>trained_model_only</code> if key unset).</li>
+                    <li><strong>Clinician Sign-Off:</strong> Job waits at <code>awaiting_review</code>; only after Doctor submits review with <code>released_to_patient = true</code> can the patient read the report.</li>
+                  </ol>
+                </div>
+                <div class="note-block">
+                  <h3>2️⃣ Post-Op Recovery &amp; Rules Engine Workflow</h3>
+                  <ol class="note-list">
+                    <li><strong>Dual Timestamping:</strong> Patient submits check-in; DB saves both <code>measured_at</code> (when measured) and <code>submitted_at</code> (when received) + <code>source_type</code>.</li>
+                    <li><strong>Deterministic Rules Evaluation:</strong> Evaluates clinician-approved rules (<code>pain_score &gt;= 7</code>, <code>temperature_c &gt; 38.0</code>, <code>spo2_percent &lt; 94.0</code>, <code>medication_missed == 1</code>) and fires <code>ClinicalAlert</code>.</li>
+                    <li><strong>Audit Trail:</strong> Alerts stay open until doctor explicitly acknowledges, escalates, or resolves them (notification delivery never auto-closes an alert).</li>
+                  </ol>
+                </div>
+                <div class="note-block">
+                  <h3>3️⃣ Voice Assistant &amp; Emergency Safety Workflow</h3>
+                  <ol class="note-list">
+                    <li><strong>Emergency Keywords First:</strong> Chest pain, breathing trouble, stroke symptoms immediately trigger static non-AI <code>112 / 108</code> emergency alert.</li>
+                    <li><strong>Refusal Policy:</strong> Autonomous dosage changes or prescription creation requests are deterministically refused.</li>
+                    <li><strong>Confirmation Gate:</strong> Symptom logs prepare a draft payload; nothing saves to DB until the user edits/confirms.</li>
+                  </ol>
+                </div>`
+            },
+            {
+              id: "sec-ai",
+              kicker: "Note 05 · Deep Learning Specifications",
+              title: "AI Models, Preprocessing Parity & Conflict Logic",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Model</th><th>Specs &amp; Weights</th><th>Exact Preprocessing</th><th>Metrics &amp; Output</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td data-label="Model"><strong>EfficientNet-B3 Classifier</strong><br /><code>tumor_classifier.pt</code></td>
+                        <td data-label="Specs"><strong>10,702,380</strong> parameters · 4 classes (<code>glioma</code>, <code>meningioma</code>, <code>no_tumor</code>, <code>pituitary</code>)</td>
+                        <td data-label="Preprocessing">Grayscale &rarr; 3-ch RGB; <strong>4-view TTA</strong> (Resize 224 + Resize 256 CenterCrop 224, each &plusmn; H-flip); <code>Normalize([0.485,0.485,0.485],[0.229,0.229,0.229])</code></td>
+                        <td data-label="Metrics"><strong>94.27% test accuracy</strong> on 489-image patient-wise split; softmax probabilities averaged across 4 views.</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>2D U-Net Segmentation</strong><br /><code>tumor_segmentation_unet.pt</code></td>
+                        <td data-label="Specs"><strong>4,367,641</strong> parameters · encoder/decoder <code>base=24</code></td>
+                        <td data-label="Preprocessing">1-ch grayscale, 1–99th percentile clipping on non-zero foreground, bilinear resize <code>192×192</code>, sigmoid threshold <code>0.35</code> (from <code>threshold.json</code>)</td>
+                        <td data-label="Metrics"><strong>0.488 mean / 0.546 median 3D Dice</strong> on 100 cases; outputs binary mask, pixel area, volume <code>area_px×5/1000 cm³</code> &amp; red heatmap PNG.</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>Gemini Clinical Evaluator</strong></td>
+                        <td data-label="Specs"><code>gemini-3.5-flash-lite</code> (REST multimodal)</td>
+                        <td data-label="Preprocessing">Receives MRI + red overlay + exact PyTorch JSON outputs (never raw ungrounded guessing)</td>
+                        <td data-label="Metrics">Structured clinical summary &amp; next steps; automatic fallback to <code>trained_model_only</code> if API key missing/unavailable.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="takeaway warn">
+                  <strong>Crucial Edge Case — Plain-T1 Model Conflict:</strong> On non-contrast plain-T1 MRI slices, U-Net may detect a lesion (<code>mask_positive = true</code>) while the 2D classifier leans <code>no_tumor</code>. Instead of hiding this, the adapter sets <code>conflict_detected = true</code> and changes the label to <strong>“UNDETERMINED (mask positive, type uncertain)”</strong>, prompting T1c slice review.
+                </div>`
+            },
+            {
+              id: "sec-deploy",
+              kicker: "Note 06 · Cloud & DevOps",
+              title: "Why Render ML Failed & How Modal Fixed It",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>❌ Previous Render ML Failure</h4>
+                    <ul class="note-list">
+                      <li>Commit <code>df9a148</code> moved PyTorch to an optional extra for Vercel's 500 MB limit, so Render's <code>pip install .</code> lacked <code>torch</code>.</li>
+                      <li><code>.pt</code> weight files are gitignored, so Render had no weights on disk.</li>
+                      <li>Render Free Tier (<strong>512 MB RAM</strong>) OOM-crashes when loading EfficientNet-B3 + U-Net + TTA tensors.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>✅ New Hybrid Modal + Render Setup</h4>
+                    <ul class="note-list">
+                      <li><strong>Render Web &amp; API:</strong> <code>care-sense-web</code> (Next.js) proxies <code>/api/*</code> to <code>care-sense-api</code> (FastAPI).</li>
+                      <li><strong>Modal ML (<code>services/ml/modal_app.py</code>):</strong> CPU-only PyTorch wheels, <strong>2 GB RAM / 1 CPU</strong>, <code>min_containers=0</code>, <code>scaledown_window=120s</code> (~$0 idle cost inside Modal's $30/mo free credits).</li>
+                      <li><strong>Security &amp; Weights:</strong> Persistent Modal Volume <code>caresense-ml-artifacts</code> with SHA-256 verification + <code>requires_proxy_auth=True</code> (<code>Modal-Key</code> / <code>Modal-Secret</code>) + cold-start retry backoff in API.</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-tech",
+              kicker: "Note 07 · Engineering Depth",
+              title: "Tech Stack, Database & Security / PWA",
+              html: `
+                <div class="note-block">
+                  <h3>🛠️ Tech Stack Summary</h3>
+                  <ul class="note-list">
+                    <li><strong>Frontend (<code>apps/web</code>):</strong> Next.js <code>16.5.1</code> (Turbopack), React <code>19.3.1</code>, strict TypeScript, Tailwind CSS v4, <code>shadcn/ui</code>, <code>next-intl</code>, TanStack Query v5 &amp; Table v9, Recharts, <code>jsPDF</code>, Vitest + <code>vitest-axe</code>.</li>
+                    <li><strong>Backend (<code>services/api</code>):</strong> FastAPI, Pydantic v2, SQLAlchemy <code>2.1</code> async, Alembic, PostgreSQL 16+ (<code>asyncpg</code>) + zero-Docker <code>aiosqlite</code> fallback, Pillow, HTTPX, Pytest, Ruff.</li>
+                    <li><strong>ML &amp; Worker (<code>services/ml</code>, <code>services/worker</code>):</strong> Modal SDK <code>1.7.0</code>, PyTorch <code>2.6+cpu</code>, torchvision, NumPy, Celery + Redis task skeleton.</li>
+                  </ul>
+                </div>
+                <div class="note-block">
+                  <h3>🔐 Security, RBAC &amp; Mobile PWA Highlights</h3>
+                  <ul class="note-list">
+                    <li><strong>Zero-Storage ML:</strong> Modal processes MRI bytes strictly in memory (<code>io.BytesIO</code>) with <code>Cache-Control: no-store</code> and zero PHI logging.</li>
+                    <li><strong>PWA Privacy Rule:</strong> <code>sw.js</code> caches only static UI assets &amp; <code>/offline.html</code>—it <strong>never</strong> caches <code>/api/</code> clinical endpoints.</li>
+                    <li><strong>Mobile UX:</strong> Single-row top bar + slide-over drawer with Workspace Domain &amp; Language switchers, global <code>beforeinstallprompt</code> capture, touch sliders &amp; collapsible sections.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-jury",
+              kicker: "Note 08 · Viva & Evaluator Prep",
+              title: "Jury Panel Q&A Preparation",
+              html: `
+                <div class="qa-controls" id="qaFilterBar">
+                  <button type="button" class="cat-btn active" data-cat="all">All (10)</button>
+                  <button type="button" class="cat-btn" data-cat="clinical">Clinical &amp; AI</button>
+                  <button type="button" class="cat-btn" data-cat="arch">Architecture &amp; Cloud</button>
+                  <button type="button" class="cat-btn" data-cat="security">DB, Security &amp; PWA</button>
+                  <button type="button" class="cat-btn" id="toggleAllQaBtn">Expand All</button>
+                </div>
+                <div id="qaContainer">
+                  <div class="qa-card open" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q1. Is CARE-SENSE AI claiming to diagnose brain tumours autonomously?</span><span>−</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Medical Ethics &amp; Regulatory Safety</span>
+                      <p><strong>Answer:</strong> No. It is strictly a research &amp; clinical decision-support prototype. Every prediction displays a preliminary disclaimer, and a hard backend gate (<code>released_to_patient</code>) blocks patients from seeing AI output until a licensed doctor reviews and approves it.</p>
+                      <div class="qa-trap"><strong>Trap to Avoid:</strong> Never say “our AI replaces radiologists.” Always say “clinician-in-the-loop decision support.”</div>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q2. Explain your two DL models, why you use both, and their exact metrics.</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: ML Depth</span>
+                      <p><strong>Answer:</strong> We pair an <strong>EfficientNet-B3</strong> 4-class classifier (10.7M params, 94.27% test accuracy using 4-view TTA at 224 &amp; 256) with a <strong>2D U-Net</strong> (4.37M params, 192×192, calibrated threshold 0.35, 0.488 mean / 0.546 median 3D Dice). The classifier tells <em>what type</em> (glioma, meningioma, pituitary, or no_tumor), while the U-Net localizes <em>where</em> the lesion is as a heatmap overlay and estimates area/volume.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q3. What if EfficientNet says "no_tumor" while U-Net detects a mask?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Failure Mode Honesty</span>
+                      <p><strong>Answer:</strong> That happens on plain non-contrast T1 slices. Our adapter detects <code>mask_positive &amp;&amp; predicted_class == "no_tumor"</code>, sets <code>conflict_detected = true</code>, and overrides the display label to <strong>UNDETERMINED (mask positive, type uncertain)</strong> so the clinician inspects T1-contrast slices.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q4. Why didn’t you train an ML model for post-operative complication prediction?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Data Integrity</span>
+                      <p><strong>Answer:</strong> Because no real de-identified post-op clinical outcomes dataset was available. Training on fake/synthetic outcomes would be clinically dishonest. Instead, we implemented a transparent, deterministic Rules Engine where every threshold requires clinician approval (<code>clinician_approved_by</code>).</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q5. Why split ML onto Modal instead of hosting everything on Render?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Cloud Engineering &amp; Cost</span>
+                      <p><strong>Answer:</strong> Render Free Tier only has 512 MB RAM—loading PyTorch + EfficientNet-B3 + U-Net causes OOM crashes. Modal gives 2 GB RAM / 1 CPU per container, scales to zero when idle ($0 idle cost within $30/mo free credits), and protects endpoints via Proxy Auth (<code>Modal-Key</code> / <code>Modal-Secret</code>) before a container even boots.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q6. Why CPU on Modal instead of GPU, and how do you handle cold starts?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Performance Optimization</span>
+                      <p><strong>Answer:</strong> A single 2D MRI slice runs in ~1 second on 1 CPU core, costing ~8.5× less than a T4 GPU with much smaller images (CPU wheels vs 3.5 GB CUDA). To handle cold starts cleanly, our FastAPI client sets a 90s read timeout and automatically retries transient <code>502/503/504</code> or timeouts up to 2 times with backoff.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q7. What role does Gemini play—is it diagnosing the MRI?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: LLM Grounding</span>
+                      <p><strong>Answer:</strong> No. Gemini receives the MRI slice, red U-Net overlay, and the exact quantitative JSON from our PyTorch models to generate structured clinician decision-support commentary (summary, observations, next steps). If Gemini is unconfigured or offline, the system cleanly falls back to <code>trained_model_only</code>.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q8. How do you stop two receptionists from booking the same doctor slot or bed?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Database Concurrency</span>
+                      <p><strong>Answer:</strong> At the PostgreSQL constraint level: appointments use a <code>GIST</code> exclusion constraint over <code>tstzrange(scheduled_start, scheduled_end)</code>, and beds use a partial unique index <code>WHERE released_at IS NULL</code>—returning <code>HTTP 409 Conflict</code> even under simultaneous requests.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q9. How do you secure patient data (PHI) across RBAC, ML uploads, and the PWA?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Healthcare Privacy</span>
+                      <p><strong>Answer:</strong> Three layers: (1) Backend RBAC blocks receptionists from SOAP notes/MRI and isolates patients to their own released records; (2) MRI uploads verify PNG/JPEG magic bytes, 10 MB size, 25 MP pixel limits, and Modal runs inference strictly in RAM with zero disk storage or PHI logs; (3) The PWA service worker explicitly skips caching all <code>/api/</code> endpoints.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q10. Why Open Workspace Mode (no login screen)? Isn't that insecure for production?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Intent: Demo vs Production Readiness</span>
+                      <p><strong>Answer:</strong> Open Workspace Mode was intentionally enabled for rapid jury/stakeholder demonstration across all 4 portals. The underlying backend already includes Argon2id hashing, HttpOnly session architecture, rate limiting, and strict role/resource authorization ready to re-enable before clinical deployment.</p>
+                    </div>
+                  </div>
+                </div>`
+            }
+          ]
+        },
 
-      // Theme toggle
-      const themeBtn = document.getElementById("themeToggleBtn");
+        hi: {
+          heroPill: "Team Study & Presentation Notes (Hinglish)",
+          heroTitle: "CARE-SENSE AI — Complete Hinglish Study Guide",
+          heroDesc: "Presentation aur Jury Q&A ke liye crisp aur easy-to-speak Hinglish notes: market problem, hamara solution, 4 portals, workflows, AI models, Modal + Render architecture, aur security.",
+          markDone: "✓ Padh Liya",
+          markTodo: "○ Mark Studied",
+          prevBtn: "← Pichhla Section",
+          nextBtn: "Agla Section →",
+          navLabels: {
+            nav_overview: "Project Summary & Pitch",
+            nav_problems: "Market Problem vs Solution",
+            nav_portals: "4 Portals Kya Karte Hain",
+            nav_workflows: "Kaam Kaise Karta Hai",
+            nav_ai: "AI Models & Conflict Logic",
+            nav_deploy: "Render Failure & Modal Fix",
+            nav_tech: "Tech Stack, DB & PWA",
+            nav_jury: "Jury Panel Q&A Taiyari"
+          },
+          sections: [
+            {
+              id: "sec-overview",
+              kicker: "Note 01 · Basic Idea & Pitch",
+              title: "Project Summary & 30-Second Hinglish Pitch",
+              html: `
+                <div class="takeaway">
+                  <strong>Presentation Me Bolne Ka Best Pitch:</strong><br />
+                  “Aaj ke hospital software ki sabse badi dikkat yeh hai ki patient discharge hote hi system ka kaam khatam ho jaata hai. EMR, MRI AI, bed tracking, aur ghar ki recovery sab alag-alag tools me bikhre hote hain. <strong>CARE-SENSE AI</strong> ek single platform me hospital operations, doctor-verified Brain Tumour MRI AI, aur post-surgery home recovery monitoring ko jodta hai.”
+                </div>
+                <div class="note-block">
+                  <h3>📌 4 Sabse Important Points</h3>
+                  <ul class="note-list">
+                    <li><strong>Ye Medical Device Nahi Hai:</strong> Ye ek <em>research aur clinical decision-support</em> platform hai. Har AI output par disclaimer aata hai aur doctor ke sign-off ke bina patient kuch nahi dekh sakta.</li>
+                    <li><strong>3 Main Pillars:</strong> (1) Hospital Management (EMR, Appointments, Beds, Billing), (2) Brain Tumour AI Lab, (3) Post-Op Recovery + Deterministic Rules Engine + Voice Assistant.</li>
+                    <li><strong>4 Portals:</strong> <code>Doctor</code>, <code>Patient</code>, <code>Receptionist</code>, aur <code>Admin</code>—har role ko sirf uske kaam ka data milta hai.</li>
+                    <li><strong>Indian Context:</strong> English, Hindi aur Bengali support, <code>112/108</code> emergency bypass, INR Decimal billing, aur mobile-installable PWA.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-problems",
+              kicker: "Note 02 · Market Problem & Solution",
+              title: "Market Me Kya Problem Hai & Hum Kya Solve Karte Hain",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Market Ki Problem</th><th>CARE-SENSE AI Ka Solution</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Problem"><strong>Hospital data alag-alag jagah bikhra hai</strong></td><td data-label="Solution">Ek single longitudinal EMR jisme MRN, allergies, SOAP notes, prescriptions, MRI aur recovery sab linked hai.</td></tr>
+                      <tr><td data-label="Problem"><strong>Discharge ke baad doctor ko koi visibility nahi</strong></td><td data-label="Solution">Discharge hote hi patient <code>RecoveryProgramme</code> me enroll hota hai aur roz vitals/check-in bhejta hai.</td></tr>
+                      <tr><td data-label="Problem"><strong>Check-in miss hone par patient ko theek maan lena</strong></td><td data-label="Solution">Strict rule: <em>Missing Data ≠ Normal Health</em>. Check-in miss hone par doctor ke command centre me alert aata hai.</td></tr>
+                      <tr><td data-label="Problem"><strong>AI report bina doctor check kiye patient ko dikhana</strong></td><td data-label="Solution"><code>released_to_patient</code> gate—jab tak doctor approve na kare, patient ko MRI AI result nahi dikhta.</td></tr>
+                      <tr><td data-label="Problem"><strong>Same doctor slot ya bed ki double booking</strong></td><td data-label="Solution">PostgreSQL database level lock (GIST exclusion + partial unique index) jo turant <code>HTTP 409</code> deta hai.</td></tr>
+                      <tr><td data-label="Problem"><strong>Elderly patients ke liye language aur app ki dikkat</strong></td><td data-label="Solution">EN/HI/BN UI, bade 0–10 buttons, voice transcript edit karke confirm karne ka option, aur direct mobile PWA install.</td></tr>
+                    </tbody>
+                  </table>
+                </div>`
+            },
+            {
+              id: "sec-portals",
+              kicker: "Note 03 · 4 Portals Breakdown",
+              title: "Har Role Portal Kya Kaam Karta Hai",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>🩺 Doctor (<code>/doctor</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Patients &amp; EMR:</strong> Patient history, allergies, ICD-10 diagnosis, append-only SOAP notes aur prescriptions.</li>
+                      <li><strong>Brain MRI AI Lab:</strong> 2D MRI upload, Modal PyTorch + Gemini evaluation, U-Net heatmap review aur patient release approval.</li>
+                      <li><strong>Recovery Command:</strong> Alerts ko acknowledge / escalate / resolve karna aur vitals trends dekhna.</li>
+                      <li><strong>Care Plans:</strong> Versioned wound/diet/medicine plans banana with EN/HI/BN daily tasks.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🧑‍🦱 Patient (<code>/patient</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Daily Check-In:</strong> Pain/fatigue (0–10), fever, SpO2, wound status aur dawa li ya nahi submit karna.</li>
+                      <li><strong>Care Plan &amp; Rx:</strong> Apni language me daily tasks, prescriptions aur doctor-released MRI report dekhna.</li>
+                      <li><strong>Voice/Text Assistant:</strong> EN/HI/BN me bolkar ya likhkar madad lena + turant <code>112/108</code> emergency alert.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🏥 Receptionist (<code>/receptionist</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Registration &amp; Queue:</strong> Unique MRN banana, age/sex filter, OPD queue tokens.</li>
+                      <li><strong>Appointments &amp; Beds:</strong> Conflict-free booking (<code>409</code>) aur bed allotment.</li>
+                      <li><strong>Billing:</strong> Decimal precision invoices &amp; payments. <em>Clinical notes aur MRI data strictly blocked hai.</em></li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🛡️ Admin (<code>/admin</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Analytics Suite:</strong> Live DB se 6 charts (registrations, demographics, disease breakdown, recovery adherence).</li>
+                      <li><strong>Governance:</strong> Departments, beds, model registry, audit logs aur automation runner.</li>
+                      <li><strong>FHIR Export:</strong> Standard HL7 FHIR R4 Bundle JSON export karna.</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-workflows",
+              kicker: "Note 04 · Step-by-Step Flows",
+              title: "System Ke Core Workflows Kaise Chalte Hain",
+              html: `
+                <div class="note-block">
+                  <h3>1️⃣ Brain Tumour MRI Analysis Flow</h3>
+                  <ol class="note-list">
+                    <li><strong>Upload Safety:</strong> Doctor PNG/JPEG (&le;10 MB, &le;25 MP) upload karta hai. API magic bytes check karke SHA-256 hash ke saath private storage me rakhta hai.</li>
+                    <li><strong>Modal Call:</strong> API in-memory bytes ko Modal <code>/predict</code> par bhejta hai with <code>Modal-Key</code> &amp; <code>Modal-Secret</code> auth headers aur 2 cold-start retries.</li>
+                    <li><strong>AI Output:</strong> Modal 4-class prediction + U-Net heatmap overlay + volume + conflict flag return karta hai (bina image save/log kiye).</li>
+                    <li><strong>Gemini + Doctor Gate:</strong> Gemini clinical summary banata hai; job <code>awaiting_review</code> par rukti hai jab tak doctor approve karke release na kare.</li>
+                  </ol>
+                </div>
+                <div class="note-block">
+                  <h3>2️⃣ Post-Op Recovery &amp; Rules Engine Flow</h3>
+                  <ol class="note-list">
+                    <li><strong>Dual Time:</strong> Patient ke check-in me <code>measured_at</code> (jab maapa) aur <code>submitted_at</code> (jab bheja) dono save hote hain.</li>
+                    <li><strong>Rules Check:</strong> Clinician-approved rules (<code>pain &gt;= 7</code>, <code>temp &gt; 38.0°C</code>, <code>SpO2 &lt; 94%</code>, missed medicine) check hote hain aur alert banta hai.</li>
+                    <li><strong>Voice Guardrails:</strong> Emergency words par turant <code>112/108</code> dikhta hai; prescription change refuse hota hai; check-in DB me save karne se pehle confirmation zaroori hai.</li>
+                  </ol>
+                </div>`
+            },
+            {
+              id: "sec-ai",
+              kicker: "Note 05 · ML Models & Math",
+              title: "Kaunse AI Models Use Kiye Aur Unki Accuracy",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Model</th><th>Architecture</th><th>Preprocessing</th><th>Result &amp; Accuracy</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td data-label="Model"><strong>EfficientNet-B3</strong> (<code>tumor_classifier.pt</code>)</td>
+                        <td data-label="Arch"><strong>10,702,380</strong> params · 4 classes (<code>glioma</code>, <code>meningioma</code>, <code>no_tumor</code>, <code>pituitary</code>)</td>
+                        <td data-label="Prep">Grayscale &rarr; 3-ch; <strong>4-view TTA</strong> (224 &amp; 256 CenterCrop 224 + H-flip); ImageNet-style normalization</td>
+                        <td data-label="Result"><strong>94.27% accuracy</strong> (489-image patient-wise test set).</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>2D U-Net</strong> (<code>tumor_segmentation_unet.pt</code>)</td>
+                        <td data-label="Arch"><strong>4,367,641</strong> params · <code>base=24</code></td>
+                        <td data-label="Prep">1–99% percentile clipping, <code>192×192</code> resize, threshold <code>0.35</code> (<code>threshold.json</code>)</td>
+                        <td data-label="Result"><strong>0.488 mean / 0.546 median 3D Dice</strong>; red overlay + volume (<code>cm³</code>).</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>Gemini Multimodal</strong></td>
+                        <td data-label="Arch"><code>gemini-3.5-flash-lite</code></td>
+                        <td data-label="Prep">MRI + overlay + exact PyTorch JSON</td>
+                        <td data-label="Result">Clinician commentary (key na ho to <code>trained_model_only</code> fallback).</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="takeaway warn">
+                  <strong>Plain-T1 Conflict Handling:</strong> Non-contrast plain-T1 MRI par kabhi-kabhi U-Net tumour area pakad leta hai par classifier <code>no_tumor</code> bolta hai. Hamara code isse chhupata nahi—<code>conflict_detected = true</code> mark karke <strong>“UNDETERMINED (mask positive, type uncertain)”</strong> dikhata hai.
+                </div>`
+            },
+            {
+              id: "sec-deploy",
+              kicker: "Note 06 · Deployment Architecture",
+              title: "Render Kyun Fail Hua & Modal Kaise Kaam Karta Hai",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>❌ Render Par Failure Ke 3 Reasons</h4>
+                    <ul class="note-list">
+                      <li>Commit <code>df9a148</code> me PyTorch optional extra me chala gaya tha, to Render par install hi nahi hua.</li>
+                      <li><code>.pt</code> weights GitHub par push nahi the (gitignored).</li>
+                      <li>Render Free Tier me sirf <strong>512 MB RAM</strong> hoti hai, jisme PyTorch + dono models OOM crash ho jaate hain.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>✅ Modal Serverless Fix</h4>
+                    <ul class="note-list">
+                      <li><strong>2 GB RAM + 1 CPU</strong> (CPU-only PyTorch wheels, bina mehenge GPU ke ~1s inference, $30/mo free credits ke andar).</li>
+                      <li><strong>Scale-to-Zero:</strong> Idle hone par 120s me band ($0 idle cost), aur Render API cold-start retry karta hai.</li>
+                      <li><strong>Security:</strong> Modal Volume <code>caresense-ml-artifacts</code> (SHA-256 verified) + Proxy Auth (<code>Modal-Key</code> / <code>Modal-Secret</code>).</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-tech",
+              kicker: "Note 07 · Stack, DB & Mobile",
+              title: "Tech Stack, Database, RBAC & Mobile PWA",
+              html: `
+                <div class="note-block">
+                  <ul class="note-list">
+                    <li><strong>Frontend:</strong> Next.js <code>16.5.1</code>, React <code>19.3.1</code>, TypeScript, Tailwind v4, <code>next-intl</code> (EN/HI/BN), TanStack Query/Table, Recharts, <code>jsPDF</code>.</li>
+                    <li><strong>Backend:</strong> FastAPI, Pydantic v2, SQLAlchemy <code>2.1</code> async, Alembic, PostgreSQL 16+ (plus zero-Docker SQLite fallback).</li>
+                    <li><strong>ML &amp; Worker:</strong> Modal <code>1.7.0</code>, PyTorch <code>2.6+cpu</code>, Pillow, Celery + Redis.</li>
+                    <li><strong>PWA Privacy:</strong> Service Worker (<code>sw.js</code>) sirf static UI files cache karta hai; <code>/api/</code> patient data kabhi cache nahi hota. Mobile par single-row header + slide-over menu me Domain/Language switcher diya gaya hai.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-jury",
+              kicker: "Note 08 · Jury Panel Q&A",
+              title: "Jury Panel Ke Tough Questions & Smart Answers",
+              html: `
+                <div class="qa-controls" id="qaFilterBar">
+                  <button type="button" class="cat-btn active" data-cat="all">All (10)</button>
+                  <button type="button" class="cat-btn" data-cat="clinical">Clinical &amp; AI</button>
+                  <button type="button" class="cat-btn" data-cat="arch">Cloud &amp; Modal</button>
+                  <button type="button" class="cat-btn" data-cat="security">DB, Security &amp; PWA</button>
+                  <button type="button" class="cat-btn" id="toggleAllQaBtn">Expand All</button>
+                </div>
+                <div id="qaContainer">
+                  <div class="qa-card open" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q1. Kya aapka AI khud patient ko cancer/tumour diagnose kar deta hai?</span><span>−</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Medical Safety</span>
+                      <p><strong>Answer:</strong> Bilkul nahi. Ye decision-support tool hai. Har screen par preliminary disclaimer hai aur <code>released_to_patient</code> gate ensure karta hai ki doctor ke review aur approval ke bina patient ko kuch na dikhe.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q2. Aapne do models (EfficientNet-B3 + U-Net) kyun use kiye?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: ML Architecture</span>
+                      <p><strong>Answer:</strong> EfficientNet-B3 (94.27% acc, 4-view TTA) batata hai ki tumour ka <em>type</em> kya hai (glioma/meningioma/pituitary/no_tumor), aur 2D U-Net (0.488 mean Dice, threshold 0.35) batata hai ki tumour MRI me <em>kahan</em> hai (red heatmap + area/volume).</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q3. Agar classifier "no_tumor" bole aur U-Net lesion dikhaye to kya hoga?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Edge Cases</span>
+                      <p><strong>Answer:</strong> Plain non-contrast T1 scans me aisa ho sakta hai. Hamara code <code>conflict_detected = true</code> flag karta hai aur output ko <strong>UNDETERMINED (mask positive, type uncertain)</strong> mark karta hai taaki doctor T1c slices zaroor dekhe.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q4. Post-op alerts ke liye ML risk score kyun nahi banaya?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Scientific Honesty</span>
+                      <p><strong>Answer:</strong> Real de-identified post-op outcomes dataset na hone ki wajah se fake ML score dikhana galat hota. Isliye humne clinician-approved deterministic Rules Engine banaya jisme har rule <code>clinician_approved_by</code> se trace hota hai.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q5. ML ko Modal par alag kyun deploy kiya, Render par kyun nahi?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: DevOps Architecture</span>
+                      <p><strong>Answer:</strong> Render Free Tier me 512 MB RAM hai jisme PyTorch + dono models crash ho jaate hain. Modal par 2 GB RAM / 1 CPU milta hai, idle hone par scale-to-zero ($0 cost) hota hai, aur Proxy Auth (<code>Modal-Key</code> / <code>Modal-Secret</code>) se secured hai.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q6. CPU use karne se inference slow nahi hota? GPU kyun nahi liya?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Cost vs Latency</span>
+                      <p><strong>Answer:</strong> 2D MRI slice par 1 CPU core par ~1 second lagta hai aur cost GPU se ~8.5× kam hai, jo Modal ke $30/month free credits me easily fit hota hai. Cold start handle karne ke liye API me 90s timeout aur 2 retries hain.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q7. Gemini API yahan exactly kya karta hai?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: LLM Grounding</span>
+                      <p><strong>Answer:</strong> Gemini MRI image, U-Net overlay aur PyTorch ke exact numbers padhkar doctor ke liye structured clinical summary aur next steps likhta hai. Agar Gemini available na ho, to system <code>trained_model_only</code> par safely fallback karta hai.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q8. Double-booking aur concurrent bed allotment kaise rokte hain?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: DB Concurrency</span>
+                      <p><strong>Answer:</strong> Database level par PostgreSQL GIST exclusion constraint (appointments) aur partial unique index <code>WHERE released_at IS NULL</code> (beds) laga hai, jo simultaneous requests par <code>HTTP 409</code> return karta hai.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q9. Patient data privacy (PHI) PWA aur ML me kaise protect hoti hai?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Security &amp; Privacy</span>
+                      <p><strong>Answer:</strong> (1) RBAC receptionist ko clinical notes/MRI se block karta hai, (2) Modal ML me image sirf RAM me process hoti hai (no disk/no logs), aur (3) PWA Service Worker kabhi <code>/api/</code> data cache nahi karta.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q10. Login screen kyun hata diya (Open Workspace Mode)?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Demo vs Prod</span>
+                      <p><strong>Answer:</strong> Taaki jury aur evaluators bina password dale turant 4 portals demo dekh sakein. Backend me Argon2id password hashing, HttpOnly sessions aur RBAC dependencies already implemented hain jo production me on kiye ja sakte hain.</p>
+                    </div>
+                  </div>
+                </div>`
+            }
+          ]
+        },
+
+        bn: {
+          heroPill: "Team Study & Presentation Notes (Bengalish)",
+          heroTitle: "CARE-SENSE AI — Complete Bengalish Study Guide",
+          heroDesc: "Presentation ebong Jury Q&A-r jonno crisp Bengalish study notes: market-er somossa, amader solution, 4-te portal, workflows, AI models, Modal + Render architecture, ebong security.",
+          markDone: "✓ Pora Hoyeche",
+          markTodo: "○ Mark Studied",
+          prevBtn: "← Aager Section",
+          nextBtn: "Porer Section →",
+          navLabels: {
+            nav_overview: "Project Summary & Pitch",
+            nav_problems: "Market Gap vs Solution",
+            nav_portals: "4-te Portal Ki Kore",
+            nav_workflows: "Workflows & Mechanics",
+            nav_ai: "AI Models & Conflict Logic",
+            nav_deploy: "Render Failure & Modal Fix",
+            nav_tech: "Tech Stack, DB & PWA",
+            nav_jury: "Jury Panel Q&A Prep"
+          },
+          sections: [
+            {
+              id: "sec-overview",
+              kicker: "Note 01 · Main Concept & Pitch",
+              title: "Project Summary & 30-Second Bengalish Pitch",
+              html: `
+                <div class="takeaway">
+                  <strong>Presentation-e Bolar Best Pitch:</strong><br />
+                  “Ajker hospital software patient discharge howar sathe sathei bondho hoye jay. EMR, Brain MRI AI, bed management ar barite post-surgery recovery sob alada system-e thake. <strong>CARE-SENSE AI</strong> ekta platform-e hospital operations, doctor-verified Brain Tumour MRI decision support, ebong multilingual home recovery monitoring-ke connect kore.”
+                </div>
+                <div class="note-block">
+                  <h3>📌 4-te Main Point</h3>
+                  <ul class="note-list">
+                    <li><strong>Autonomous Medical Device Noy:</strong> Eta ekta <em>research o clinical decision-support</em> platform. Protiti AI output-e disclaimer thake ebong doctor-er approval chara patient kono report dekhte pan na.</li>
+                    <li><strong>3-te Core Pillar:</strong> (1) Hospital Management (EMR, Appointments, Beds, Billing), (2) Brain Tumour AI Lab, (3) Post-Op Recovery + Rules Engine + Voice Assistant.</li>
+                    <li><strong>4-te Role Portal:</strong> <code>Doctor</code>, <code>Patient</code>, <code>Receptionist</code>, ar <code>Admin</code>—strict backend RBAC isolation soho.</li>
+                    <li><strong>Indian Healthcare Ready:</strong> English, Hindi ebong Bengali UI + voice assistant, <code>112/108</code> emergency bypass, Decimal billing ebong installable mobile PWA.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-problems",
+              kicker: "Note 02 · Market Problem & Solution",
+              title: "Market-er Somossa & CARE-SENSE AI-er Solution",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Market-er Somossa</th><th>CARE-SENSE AI Solution</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Problem"><strong>Hospital data alada department-e chhorano</strong></td><td data-label="Solution">Ekta unified longitudinal EMR jekhane MRN, allergies, SOAP notes, prescriptions, MRI o recovery linked thake.</td></tr>
+                      <tr><td data-label="Problem"><strong>Discharge-er por doctor kono update pan na</strong></td><td data-label="Solution">Discharge-er sathe sathe patient <code>RecoveryProgramme</code>-e enroll hoy ebong daily vitals/check-in pathay.</td></tr>
+                      <tr><td data-label="Problem"><strong>Missed check-in-ke healthy dhore neoa</strong></td><td data-label="Solution">Rule: <em>Missing Data ≠ Normal Health</em>. Check-in miss hole doctor command centre-e alert toiri hoy.</td></tr>
+                      <tr><td data-label="Problem"><strong>Unreviewed AI result patient-er kache chole jawa</strong></td><td data-label="Solution"><code>released_to_patient</code> gate—doctor sign-off na kora porjonto patient MRI AI report dekhte pan na.</td></tr>
+                      <tr><td data-label="Problem"><strong>Doctor slot ba bed double-booking</strong></td><td data-label="Solution">PostgreSQL database-level constraint (GIST exclusion + partial unique index) ja <code>HTTP 409</code> return kore.</td></tr>
+                      <tr><td data-label="Problem"><strong>Bhasha ebong boyoshko patient-der somossa</strong></td><td data-label="Solution">EN/HI/BN UI, boro 0–10 button, editable voice transcript + text fallback, ar mobile PWA install.</td></tr>
+                    </tbody>
+                  </table>
+                </div>`
+            },
+            {
+              id: "sec-portals",
+              kicker: "Note 03 · 4-te Portal",
+              title: "Protiti Role Portal Ki Kaj Kore",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>🩺 Doctor (<code>/doctor</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Patients &amp; EMR:</strong> Longitudinal chart, allergies, ICD-10 diagnosis, append-only SOAP notes ar prescription.</li>
+                      <li><strong>Brain MRI AI Lab:</strong> 2D MRI upload, Modal PyTorch + Gemini eval, red U-Net overlay check kore approve/release kora.</li>
+                      <li><strong>Recovery Command:</strong> Alerts acknowledge / escalate / resolve kora ar vitals chart dekha.</li>
+                      <li><strong>Care Plans:</strong> Versioned care plan ebong EN/HI/BN daily tasks toiri kora.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🧑‍🦱 Patient (<code>/patient</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Daily Check-In:</strong> Pain/fatigue (0–10), fever, SpO2, wound condition ebong medicine status submit kora.</li>
+                      <li><strong>Care Plan &amp; Rx:</strong> Nijer bhashay daily tasks, prescription ar doctor-released MRI report dekha.</li>
+                      <li><strong>Voice/Text Assistant:</strong> EN/HI/BN-e kotha bole ba likhe help neoa + instant <code>112/108</code> emergency bypass.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🏥 Receptionist (<code>/receptionist</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Registry &amp; Queue:</strong> Unique MRN registration, age/sex filter, OPD queue token.</li>
+                      <li><strong>Appointments &amp; Beds:</strong> Conflict-free booking (<code>409</code>) ar lock-safe bed allocation.</li>
+                      <li><strong>Billing:</strong> Decimal invoice o payment. <em>Clinical SOAP notes ar MRI data strictly blocked.</em></li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>🛡️ Admin (<code>/admin</code>)</h4>
+                    <ul class="note-list">
+                      <li><strong>Analytics Suite:</strong> Live DB theke 6-ta chart (registrations, demographics, disease distribution, recovery adherence).</li>
+                      <li><strong>Governance:</strong> Departments, beds, model registry, audit logs o due-reminder automation.</li>
+                      <li><strong>FHIR Export:</strong> HL7 FHIR R4 Bundle JSON export.</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-workflows",
+              kicker: "Note 04 · Workflows",
+              title: "System-er Core Workflows Kivabe Chole",
+              html: `
+                <div class="note-block">
+                  <h3>1️⃣ Brain Tumour MRI Pipeline</h3>
+                  <ol class="note-list">
+                    <li><strong>Upload Validation:</strong> Doctor PNG/JPEG (&le;10 MB, &le;25 MP) upload korle API magic bytes o Pillow check kore SHA-256 hash-soho private storage-e rakhe.</li>
+                    <li><strong>Modal Inference:</strong> API image bytes Modal <code>/predict</code>-e pathay <code>Modal-Key</code> &amp; <code>Modal-Secret</code> headers ebong 2-bar cold-start retry soho.</li>
+                    <li><strong>Output + Gemini:</strong> Modal 4-class prediction, U-Net heatmap overlay, volume ebong conflict flag dey (Modal-e image store ba log hoy na). Gemini tar opor clinical summary banay.</li>
+                    <li><strong>Clinician Gate:</strong> Job <code>awaiting_review</code>-te thake; doctor approve kore <code>released_to_patient = true</code> korle tobei patient dekhte pan.</li>
+                  </ol>
+                </div>
+                <div class="note-block">
+                  <h3>2️⃣ Post-Op Recovery &amp; Voice Guardrails</h3>
+                  <ol class="note-list">
+                    <li><strong>Dual Timestamp:</strong> Check-in-e <code>measured_at</code> (kokhon mapa hoyeche) ar <code>submitted_at</code> (kokhon pathano hoyeche) dutoi save hoy.</li>
+                    <li><strong>Rules Engine:</strong> Doctor-approved rules (<code>pain &gt;= 7</code>, <code>temp &gt; 38.0°C</code>, <code>SpO2 &lt; 94%</code>, missed medicine) check kore alert toiri hoy.</li>
+                    <li><strong>Voice Safety:</strong> Emergency word-e sathe sathe <code>112/108</code> dekhay; prescription change refuse kore; confirmation chara DB-te kichu lekhe na.</li>
+                  </ol>
+                </div>`
+            },
+            {
+              id: "sec-ai",
+              kicker: "Note 05 · AI Models",
+              title: "AI Models, Preprocessing & Conflict Handling",
+              html: `
+                <div class="table-wrap">
+                  <table class="mobile-cards">
+                    <thead><tr><th>Model</th><th>Specs</th><th>Preprocessing</th><th>Metrics</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td data-label="Model"><strong>EfficientNet-B3</strong> (<code>tumor_classifier.pt</code>)</td>
+                        <td data-label="Specs"><strong>10,702,380</strong> params · 4 classes</td>
+                        <td data-label="Prep">Grayscale &rarr; 3-ch; <strong>4-view TTA</strong> (224 &amp; 256 CenterCrop 224 + H-flip)</td>
+                        <td data-label="Metrics"><strong>94.27% accuracy</strong> (489-image patient-wise test set).</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>2D U-Net</strong> (<code>tumor_segmentation_unet.pt</code>)</td>
+                        <td data-label="Specs"><strong>4,367,641</strong> params · <code>base=24</code></td>
+                        <td data-label="Prep">1–99% clipping, <code>192×192</code> resize, threshold <code>0.35</code></td>
+                        <td data-label="Metrics"><strong>0.488 mean / 0.546 median 3D Dice</strong>; red heatmap + volume (<code>cm³</code>).</td>
+                      </tr>
+                      <tr>
+                        <td data-label="Model"><strong>Gemini Multimodal</strong></td>
+                        <td data-label="Specs"><code>gemini-3.5-flash-lite</code></td>
+                        <td data-label="Prep">MRI + overlay + PyTorch JSON</td>
+                        <td data-label="Metrics">Clinical commentary (fallback: <code>trained_model_only</code>).</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="takeaway warn">
+                  <strong>Plain-T1 Conflict Rule:</strong> Non-contrast plain-T1 MRI-te U-Net jodi lesion pay kintu classifier <code>no_tumor</code> bole, amader code <code>conflict_detected = true</code> set kore ebong label-ke <strong>“UNDETERMINED (mask positive, type uncertain)”</strong> kore dey jate doctor T1c scan check koren.
+                </div>`
+            },
+            {
+              id: "sec-deploy",
+              kicker: "Note 06 · Render vs Modal",
+              title: "Render Keno Fail Holo & Modal Kivabe Solve Korlo",
+              html: `
+                <div class="mini-grid">
+                  <div class="mini-box">
+                    <h4>❌ Render Failure Reasons</h4>
+                    <ul class="note-list">
+                      <li>Commit <code>df9a148</code>-e PyTorch optional extra-te soriye deoyay Render-e install hoyni.</li>
+                      <li><code>.pt</code> weight files gitignored chilo.</li>
+                      <li>Render Free Tier-e matro <strong>512 MB RAM</strong>, ja PyTorch + duto model load korte giye OOM crash hoy.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-box">
+                    <h4>✅ Modal Serverless Architecture</h4>
+                    <ul class="note-list">
+                      <li><strong>2 GB RAM + 1 CPU</strong> (CPU PyTorch wheels, ~1s inference, GPU charai $30/mo free credits-er moddhe thake).</li>
+                      <li><strong>Scale-to-Zero:</strong> 120s idle-e bondho ($0 idle cost), ebong API cold-start retry kore.</li>
+                      <li><strong>Security:</strong> Modal Volume <code>caresense-ml-artifacts</code> (SHA-256 check) + Proxy Auth (<code>Modal-Key</code> / <code>Modal-Secret</code>).</li>
+                    </ul>
+                  </div>
+                </div>`
+            },
+            {
+              id: "sec-tech",
+              kicker: "Note 07 · Tech Stack & Mobile",
+              title: "Tech Stack, Database, RBAC & Mobile PWA",
+              html: `
+                <div class="note-block">
+                  <ul class="note-list">
+                    <li><strong>Frontend:</strong> Next.js <code>16.5.1</code>, React <code>19.3.1</code>, TypeScript, Tailwind v4, <code>next-intl</code> (EN/HI/BN), TanStack Query/Table, Recharts, <code>jsPDF</code>.</li>
+                    <li><strong>Backend:</strong> FastAPI, Pydantic v2, SQLAlchemy <code>2.1</code> async, Alembic, PostgreSQL 16+ (+ SQLite fallback).</li>
+                    <li><strong>ML &amp; Worker:</strong> Modal <code>1.7.0</code>, PyTorch <code>2.6+cpu</code>, Pillow, Celery + Redis.</li>
+                    <li><strong>PWA Privacy:</strong> Service Worker (<code>sw.js</code>) sudhu static UI cache kore; <code>/api/</code> clinical data kokhono cache hoy na. Mobile-e clean app bar + drawer menu-te Domain o Language switch ache.</li>
+                  </ul>
+                </div>`
+            },
+            {
+              id: "sec-jury",
+              kicker: "Note 08 · Jury Panel Q&A",
+              title: "Jury Panel-er Prosno & Perfect Answers",
+              html: `
+                <div class="qa-controls" id="qaFilterBar">
+                  <button type="button" class="cat-btn active" data-cat="all">All (10)</button>
+                  <button type="button" class="cat-btn" data-cat="clinical">Clinical &amp; AI</button>
+                  <button type="button" class="cat-btn" data-cat="arch">Cloud &amp; Modal</button>
+                  <button type="button" class="cat-btn" data-cat="security">DB, Security &amp; PWA</button>
+                  <button type="button" class="cat-btn" id="toggleAllQaBtn">Expand All</button>
+                </div>
+                <div id="qaContainer">
+                  <div class="qa-card open" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q1. Apnar AI ki nijei patient-ke brain tumour diagnose kore dey?</span><span>−</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Medical Safety</span>
+                      <p><strong>Answer:</strong> Ekdomi na. Eta clinical decision-support platform. Protiti result-e preliminary disclaimer ache ebong <code>released_to_patient</code> gate ensure kore je doctor review kore approve na kora porjonto patient kichu dekhben na.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q2. EfficientNet-B3 ar 2D U-Net—duto model keno use korechen?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: ML Architecture</span>
+                      <p><strong>Answer:</strong> EfficientNet-B3 (94.27% acc, 4-view TTA) tumour-er <em>type</em> classify kore, ar 2D U-Net (0.488 mean Dice, threshold 0.35) MRI slice-e tumour-er exact <em>location</em> red heatmap + volume hisabe dekhay.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q3. Classifier jodi "no_tumor" bole ar U-Net jodi lesion pay tokhon ki hoy?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Failure Honesty</span>
+                      <p><strong>Answer:</strong> Plain non-contrast T1 scan-e eta hote pare. Amader adapter <code>conflict_detected = true</code> set kore ebong label-ke <strong>UNDETERMINED (mask positive, type uncertain)</strong> dekhay jate doctor T1c slices verify koren.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="clinical">
+                    <button type="button" class="qa-trigger"><span>Q4. Post-op recovery alerts-er jonno ML model keno train korenni?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Data Honesty</span>
+                      <p><strong>Answer:</strong> Real de-identified post-op outcomes dataset chilo na bole fake accuracy dekhano thik hoto na. Tai amra clinician-approved deterministic Rules Engine baniyechi jekhane protiti rule <code>clinician_approved_by</code> diye verified.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q5. ML service-ke Modal-e alada deploy korar karon ki?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Cloud Architecture</span>
+                      <p><strong>Answer:</strong> Render Free Tier-e 512 MB RAM-e PyTorch + duto model crash hoy. Modal-e 2 GB RAM / 1 CPU container pawa jay, idle thakle scale-to-zero ($0 cost) hoy, ar Proxy Auth (<code>Modal-Key</code> / <code>Modal-Secret</code>) diye protected thake.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q6. GPU chara CPU-te speed thik thake? Cold start kivabe handle koren?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Optimization</span>
+                      <p><strong>Answer:</strong> 2D MRI slice CPU-te ~1 second-e run hoy ar GPU-r cheye ~8.5× sosta, tai Modal-er free credit-e easily chole. Cold start handle korar jonno API-te 90s timeout o 2-bar retry backoff ache.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="arch">
+                    <button type="button" class="qa-trigger"><span>Q7. Gemini API ekhane exactly ki kaj kore?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: LLM Grounding</span>
+                      <p><strong>Answer:</strong> Gemini MRI image, U-Net overlay ar PyTorch model-er exact JSON niye doctor-er jonno structured clinical commentary toiri kore. Key na thakle system <code>trained_model_only</code> fallback-e chole.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q8. Double-booking ebong bed allocation conflict kivabe atkachen?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Concurrency</span>
+                      <p><strong>Answer:</strong> PostgreSQL database level-e GIST exclusion constraint (appointments) ebong partial unique index <code>WHERE released_at IS NULL</code> (beds) use kora hoyeche, ja eki sathe request ele <code>HTTP 409</code> dey.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q9. Patient data (PHI) RBAC, Modal ML ebong PWA-te kivabe safe thake?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Healthcare Privacy</span>
+                      <p><strong>Answer:</strong> (1) RBAC receptionist-ke clinical notes/MRI theke block kore, (2) Modal sudhu RAM-e inference kore (no disk/no PHI logs), ebong (3) PWA Service Worker kokhono <code>/api/</code> data cache kore na.</p>
+                    </div>
+                  </div>
+                  <div class="qa-card" data-cat="security">
+                    <button type="button" class="qa-trigger"><span>Q10. Login screen na rekhe Open Workspace Mode keno rakhlen?</span><span>+</span></button>
+                    <div class="qa-body">
+                      <span class="qa-meta">Jury Test: Demo Readiness</span>
+                      <p><strong>Answer:</strong> Jury demo-te 4-te portal fast dekhanor jonno Open Workspace Mode deoa hoyeche. Backend-e Argon2id password hashing, HttpOnly cookie sessions ebong RBAC policies already ready ache.</p>
+                    </div>
+                  </div>
+                </div>`
+            }
+          ]
+        }
+      };
+
+      const STORAGE_LANG = "caresense-study-lang";
+      const STORAGE_THEME = "caresense-study-theme";
+      const STORAGE_DONE = "caresense-study-done-v2";
+
+      let currentLang = localStorage.getItem(STORAGE_LANG) || "en";
+      if (!NOTES[currentLang]) currentLang = "en";
+      let studied = {};
+      try { studied = JSON.parse(localStorage.getItem(STORAGE_DONE) || "{}"); } catch { studied = {}; }
+
+      const readerRoot = document.getElementById("readerRoot");
+      const progressText = document.getElementById("progressText");
+      const progressBar = document.getElementById("progressBar");
+      const searchBox = document.getElementById("searchBox");
+
+      function renderAll() {
+        const pack = NOTES[currentLang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (pack.navLabels[key]) el.textContent = pack.navLabels[key];
+        });
+
+        let html = `
+          <section class="hero-note">
+            <span class="hero-pill">${pack.heroPill}</span>
+            <h1>${pack.heroTitle}</h1>
+            <p>${pack.heroDesc}</p>
+          </section>
+        `;
+
+        pack.sections.forEach((sec, idx) => {
+          const isDone = Boolean(studied[sec.id]);
+          const prev = idx > 0 ? pack.sections[idx - 1] : null;
+          const next = idx < pack.sections.length - 1 ? pack.sections[idx + 1] : null;
+          html += `
+            <section class="note-card" id="${sec.id}">
+              <div class="note-head">
+                <div>
+                  <span class="note-kicker">${sec.kicker}</span>
+                  <h2>${sec.title}</h2>
+                </div>
+                <button type="button" class="btn-studied ${isDone ? "done" : ""}" data-check="${sec.id}">
+                  ${isDone ? pack.markDone : pack.markTodo}
+                </button>
+              </div>
+              ${sec.html}
+              <div class="note-nav-footer">
+                ${prev ? `<a class="btn" href="#${prev.id}">${pack.prevBtn}</a>` : `<span></span>`}
+                ${next ? `<a class="btn btn-primary" href="#${next.id}">${pack.nextBtn}</a>` : `<span></span>`}
+              </div>
+            </section>
+          `;
+        });
+
+        readerRoot.innerHTML = html;
+        bindInteractiveControls();
+        updateProgress();
+        applySearchFilter();
+      }
+
+      function updateProgress() {
+        const total = NOTES[currentLang].sections.length;
+        let doneCount = 0;
+        NOTES[currentLang].sections.forEach((s) => {
+          const isDone = Boolean(studied[s.id]);
+          if (isDone) doneCount++;
+          const link = document.querySelector(`.nav-link[data-sec="${s.id}"]`);
+          if (link) link.classList.toggle("studied", isDone);
+        });
+        progressText.textContent = `${doneCount} / ${total}`;
+        progressBar.style.width = `${Math.round((doneCount / total) * 100)}%`;
+      }
+
+      function bindInteractiveControls() {
+        const pack = NOTES[currentLang];
+        document.querySelectorAll("[data-check]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-check");
+            studied[id] = !studied[id];
+            localStorage.setItem(STORAGE_DONE, JSON.stringify(studied));
+            const isDone = Boolean(studied[id]);
+            btn.classList.toggle("done", isDone);
+            btn.textContent = isDone ? pack.markDone : pack.markTodo;
+            updateProgress();
+          });
+        });
+
+        // Q&A Accordion
+        const qaCards = Array.from(document.querySelectorAll(".qa-card"));
+        qaCards.forEach((card) => {
+          const trig = card.querySelector(".qa-trigger");
+          trig.addEventListener("click", () => {
+            const open = card.classList.toggle("open");
+            trig.lastElementChild.textContent = open ? "−" : "+";
+          });
+        });
+
+        // Q&A Category filter + Expand all
+        const catBtns = Array.from(document.querySelectorAll(".cat-btn[data-cat]"));
+        catBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cat = btn.getAttribute("data-cat");
+            catBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            qaCards.forEach((c) => {
+              c.style.display = cat === "all" || c.getAttribute("data-cat") === cat ? "" : "none";
+            });
+          });
+        });
+
+        const toggleAllBtn = document.getElementById("toggleAllQaBtn");
+        if (toggleAllBtn) {
+          let expanded = false;
+          toggleAllBtn.addEventListener("click", () => {
+            expanded = !expanded;
+            qaCards.forEach((c) => {
+              c.classList.toggle("open", expanded);
+              c.querySelector(".qa-trigger").lastElementChild.textContent = expanded ? "−" : "+";
+            });
+            toggleAllBtn.textContent = expanded ? "Collapse All" : "Expand All";
+          });
+        }
+
+        // Scroll spy
+        if ("IntersectionObserver" in window) {
+          const links = Array.from(document.querySelectorAll(".nav-link"));
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                links.forEach((l) => l.classList.toggle("active", l.getAttribute("data-sec") === e.target.id));
+              });
+            },
+            { rootMargin: "-15% 0px -70% 0px" }
+          );
+          document.querySelectorAll(".note-card").forEach((el) => obs.observe(el));
+        }
+      }
+
+      function applySearchFilter() {
+        const q = searchBox.value.trim().toLowerCase();
+        document.querySelectorAll(".note-card").forEach((card) => {
+          const match = !q || card.textContent.toLowerCase().includes(q);
+          card.style.display = match ? "" : "none";
+          const link = document.querySelector(`.nav-link[data-sec="${card.id}"]`);
+          if (link) link.parentElement.style.display = match ? "" : "none";
+        });
+        if (q) {
+          document.querySelectorAll("[data-group]").forEach((g) => g.classList.remove("collapsed"));
+        }
+      }
+      searchBox.addEventListener("input", applySearchFilter);
+
+      // Language Switcher
+      const langBtns = Array.from(document.querySelectorAll(".lang-btn"));
+      function syncLangButtons() {
+        langBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === currentLang));
+      }
+      langBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentLang = btn.getAttribute("data-lang");
+          localStorage.setItem(STORAGE_LANG, currentLang);
+          syncLangButtons();
+          renderAll();
+        });
+      });
+      syncLangButtons();
+
+      // Theme Toggle
+      const themeBtn = document.getElementById("themeBtn");
       function applyTheme(dark) {
         document.documentElement.classList.toggle("dark", dark);
-        themeBtn.textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+        themeBtn.textContent = dark ? "☀️" : "🌙";
       }
       applyTheme(localStorage.getItem(STORAGE_THEME) === "dark");
       themeBtn.addEventListener("click", () => {
@@ -1372,133 +1823,31 @@ ML_COLD_START_RETRIES=2      # Exponential backoff on transient 502/503/504 or c
         applyTheme(next);
       });
 
-      // Mobile sidebar drawer
+      // Mobile Sidebar Drawer
       const sidebar = document.getElementById("sidebar");
       const backdrop = document.getElementById("backdrop");
       const openBtn = document.getElementById("openSidebarBtn");
       const closeBtn = document.getElementById("closeSidebarBtn");
-      function setSidebar(open) {
+      function setMenu(open) {
         sidebar.classList.toggle("open", open);
         backdrop.classList.toggle("open", open);
-        if (closeBtn) closeBtn.style.display = open ? "inline-flex" : "none";
+        closeBtn.style.display = open ? "inline-flex" : "none";
       }
-      openBtn.addEventListener("click", () => setSidebar(true));
-      closeBtn.addEventListener("click", () => setSidebar(false));
-      backdrop.addEventListener("click", () => setSidebar(false));
+      openBtn.addEventListener("click", () => setMenu(true));
+      closeBtn.addEventListener("click", () => setMenu(false));
+      backdrop.addEventListener("click", () => setMenu(false));
+      document.querySelectorAll(".nav-link").forEach((l) => l.addEventListener("click", () => setMenu(false)));
 
-      // Collapsible sidebar menu groups
-      document.querySelectorAll("[data-group]").forEach((group) => {
-        const btn = group.querySelector(".menu-group-btn");
+      // Collapsible Menu Groups
+      document.querySelectorAll("[data-group]").forEach((g) => {
+        const btn = g.querySelector(".menu-group-toggle");
         btn.addEventListener("click", () => {
-          const collapsed = group.classList.toggle("collapsed");
+          const collapsed = g.classList.toggle("collapsed");
           btn.setAttribute("aria-expanded", String(!collapsed));
         });
       });
 
-      // Menu links close mobile drawer on click
-      const menuLinks = Array.from(document.querySelectorAll(".menu-link"));
-      menuLinks.forEach((link) => {
-        link.addEventListener("click", () => setSidebar(false));
-      });
-
-      // Search / filter sections & menu items
-      const searchInput = document.getElementById("studySearch");
-      const sections = Array.from(document.querySelectorAll(".study-section"));
-      searchInput.addEventListener("input", () => {
-        const q = searchInput.value.trim().toLowerCase();
-        sections.forEach((sec) => {
-          const text = sec.textContent.toLowerCase();
-          const match = !q || text.includes(q);
-          sec.style.display = match ? "" : "none";
-          const link = document.querySelector(`.menu-link[data-sec="${sec.id}"]`);
-          if (link) link.parentElement.style.display = match ? "" : "none";
-        });
-        document.querySelectorAll("[data-group]").forEach((group) => {
-          if (q) group.classList.remove("collapsed");
-        });
-      });
-
-      // Workflow tabs
-      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
-      const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
-      tabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.getAttribute("data-tab");
-          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-          tabPanels.forEach((p) => p.classList.toggle("active", p.id === target));
-        });
-      });
-
-      // Accordion Viva Q&A
-      const accordions = Array.from(document.querySelectorAll(".accordion-item"));
-      accordions.forEach((item) => {
-        const trigger = item.querySelector(".accordion-trigger");
-        trigger.addEventListener("click", () => {
-          const isOpen = item.classList.toggle("open");
-          trigger.lastElementChild.textContent = isOpen ? "−" : "+";
-        });
-      });
-      const expandAllBtn = document.getElementById("expandAllBtn");
-      let allExpanded = false;
-      expandAllBtn.addEventListener("click", () => {
-        allExpanded = !allExpanded;
-        accordions.forEach((item) => {
-          item.classList.toggle("open", allExpanded);
-          item.querySelector(".accordion-trigger").lastElementChild.textContent = allExpanded ? "−" : "+";
-        });
-        expandAllBtn.textContent = allExpanded ? "Collapse All Q&A" : "Expand All Q&A";
-      });
-
-      // Study progress tracker
-      let studiedMap = {};
-      try {
-        studiedMap = JSON.parse(localStorage.getItem(STORAGE_STUDIED) || "{}");
-      } catch {
-        studiedMap = {};
-      }
-      const checkBtns = Array.from(document.querySelectorAll("[data-check]"));
-      const progressLabel = document.getElementById("progressLabel");
-      const progressFill = document.getElementById("progressFill");
-
-      function renderProgress() {
-        let count = 0;
-        checkBtns.forEach((btn) => {
-          const id = btn.getAttribute("data-check");
-          const done = Boolean(studiedMap[id]);
-          if (done) count++;
-          btn.classList.toggle("is-done", done);
-          btn.textContent = done ? "✓ Studied" : "○ Mark Studied";
-          const link = document.querySelector(`.menu-link[data-sec="${id}"]`);
-          if (link) link.classList.toggle("studied", done);
-        });
-        progressLabel.textContent = `${count} / ${checkBtns.length} studied`;
-        progressFill.style.width = `${Math.round((count / checkBtns.length) * 100)}%`;
-      }
-
-      checkBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-check");
-          studiedMap[id] = !studiedMap[id];
-          localStorage.setItem(STORAGE_STUDIED, JSON.stringify(studiedMap));
-          renderProgress();
-        });
-      });
-      renderProgress();
-
-      // Active section highlight while scrolling
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const id = entry.target.id;
-              menuLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("data-sec") === id));
-            });
-          },
-          { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
-        );
-        sections.forEach((s) => observer.observe(s));
-      }
+      renderAll();
     })();
   </script>
 </body>
