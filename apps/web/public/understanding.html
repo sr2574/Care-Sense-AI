@@ -8,70 +8,105 @@
   <link rel="icon" href="/brand/caresense-mark.png" type="image/png" />
   <style>
     /* ==========================================================================
-       ChatGPT-Inspired Neutral Surface System (Zero Gradients · Light & Dark)
+       GitHub Dark Void Surface System + Semantic Sky / Pink / Orange Highlights
+       (Zero Gradients · Deep Obsidian Dark & Crisp GitHub Light)
        ========================================================================== */
     :root {
-      --bg: #ffffff;
-      --sidebar-bg: #f9f9f9;
-      --surface: #f4f4f4;
+      --bg: #f6f8fa;
+      --sidebar-bg: #ffffff;
+      --surface: #eff2f5;
       --surface-elevated: #ffffff;
-      --surface-hover: #ececec;
-      --code-bg: #171717;
-      --code-header: #212121;
-      --code-text: #ececec;
-      --text: #0d0d0d;
-      --text-soft: #374151;
-      --muted: #6b7280;
-      --border: rgba(0, 0, 0, 0.09);
-      --border-strong: rgba(0, 0, 0, 0.17);
-      --accent: #10a37f;
-      --accent-hover: #0d8a6b;
-      --accent-soft: rgba(16, 163, 127, 0.10);
-      --link: #0d8265;
-      --warn: #b45309;
-      --warn-soft: rgba(245, 158, 11, 0.10);
-      --danger: #b91c1c;
-      --danger-soft: rgba(239, 68, 68, 0.09);
-      --info: #1d4ed8;
-      --info-soft: rgba(37, 99, 235, 0.09);
-      --diagram-bg: #f9f9f9;
+      --surface-hover: #eaeef2;
+      --code-bg: #0d1117;
+      --code-header: #161b22;
+      --code-text: #e6edf3;
+      --text: #1f2328;
+      --text-soft: #424a53;
+      --muted: #656d76;
+      --border: #d0d7de;
+      --border-strong: #afb8c1;
+
+      /* Semantic Highlights — Bright Orange, Light Sky, Light Pink */
+      --orange: #ea580c;
+      --orange-btn: #ea580c;
+      --orange-btn-hover: #c2410c;
+      --orange-soft: rgba(234, 88, 12, 0.09);
+      --orange-border: rgba(234, 88, 12, 0.34);
+
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.09);
+      --sky-border: rgba(2, 132, 199, 0.32);
+
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.09);
+      --pink-border: rgba(219, 39, 119, 0.32);
+
+      --accent: var(--orange);
+      --accent-hover: var(--orange-btn-hover);
+      --accent-soft: var(--orange-soft);
+      --link: var(--sky);
+      --warn: var(--pink);
+      --warn-soft: var(--pink-soft);
+      --danger: var(--pink);
+      --danger-soft: var(--pink-soft);
+      --info: var(--sky);
+      --info-soft: var(--sky-soft);
+
+      --diagram-bg: #f6f8fa;
       --diagram-node: #ffffff;
-      --diagram-node-alt: #f4f4f4;
-      --diagram-line: #6b7280;
-      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --diagram-node-alt: #eef2f6;
+      --diagram-line: #656d76;
+      --topbar-bg: rgba(255, 255, 255, 0.90);
       --sidebar-w: 284px;
       --radius: 12px;
     }
 
     html.dark {
-      --bg: #212121;
-      --sidebar-bg: #171717;
-      --surface: #2f2f2f;
-      --surface-elevated: #282828;
-      --surface-hover: #383838;
-      --code-bg: #0d0d0d;
-      --code-header: #171717;
-      --code-text: #ececec;
-      --text: #ececec;
-      --text-soft: #d1d5db;
-      --muted: #9b9b9b;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --accent: #10a37f;
-      --accent-hover: #14b88e;
-      --accent-soft: rgba(16, 163, 127, 0.15);
-      --link: #5eead4;
-      --warn: #fbbf24;
-      --warn-soft: rgba(245, 158, 11, 0.12);
-      --danger: #f87171;
-      --danger-soft: rgba(239, 68, 68, 0.12);
-      --info: #93c5fd;
-      --info-soft: rgba(59, 130, 246, 0.14);
-      --diagram-bg: #171717;
-      --diagram-node: #262626;
-      --diagram-node-alt: #2f2f2f;
-      --diagram-line: #9b9b9b;
-      --topbar-bg: rgba(33, 33, 33, 0.88);
+      --bg: #080b10;
+      --sidebar-bg: #010409;
+      --surface: #161b22;
+      --surface-elevated: #0d1117;
+      --surface-hover: #1f2630;
+      --code-bg: #010409;
+      --code-header: #161b22;
+      --code-text: #e6edf3;
+      --text: #e6edf3;
+      --text-soft: #c9d1d9;
+      --muted: #8b949e;
+      --border: #262c36;
+      --border-strong: #3d4450;
+
+      /* Vivid Semantic Highlights on Deep GitHub Dark */
+      --orange: #fb923c;
+      --orange-btn: #ea580c;
+      --orange-btn-hover: #f97316;
+      --orange-soft: rgba(251, 146, 60, 0.12);
+      --orange-border: rgba(251, 146, 60, 0.40);
+
+      --sky: #7dd3fc;
+      --sky-soft: rgba(125, 211, 252, 0.11);
+      --sky-border: rgba(125, 211, 252, 0.36);
+
+      --pink: #f9a8d4;
+      --pink-soft: rgba(249, 168, 212, 0.11);
+      --pink-border: rgba(249, 168, 212, 0.38);
+
+      --accent: var(--orange);
+      --accent-hover: var(--orange-btn-hover);
+      --accent-soft: var(--orange-soft);
+      --link: var(--sky);
+      --warn: var(--pink);
+      --warn-soft: var(--pink-soft);
+      --danger: var(--pink);
+      --danger-soft: var(--pink-soft);
+      --info: var(--sky);
+      --info-soft: var(--sky-soft);
+
+      --diagram-bg: #010409;
+      --diagram-node: #0d1117;
+      --diagram-node-alt: #161b22;
+      --diagram-line: #8b949e;
+      --topbar-bg: rgba(1, 4, 9, 0.90);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -189,7 +224,7 @@
     }
     .search-input::placeholder { color: var(--muted); }
     .search-input:focus {
-      border-color: var(--accent);
+      border-color: var(--sky);
       background: var(--surface-elevated);
     }
 
@@ -263,7 +298,12 @@
       transition: background 0.14s ease, color 0.14s ease;
     }
     .nav-link:hover { background: var(--surface); color: var(--text); text-decoration: none; }
-    .nav-link.active { background: var(--surface-hover); color: var(--text); font-weight: 600; }
+    .nav-link.active {
+      background: var(--sky-soft);
+      border-left: 2.5px solid var(--sky);
+      color: var(--sky);
+      font-weight: 600;
+    }
 
     .nav-link-inner {
       display: flex;
@@ -285,8 +325,8 @@
       flex-shrink: 0;
     }
     .nav-link.studied .status-dot {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--orange);
+      border-color: var(--orange);
     }
 
     /* Main Column */
@@ -341,12 +381,12 @@
     }
     .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); text-decoration: none; }
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--orange-btn);
+      border-color: var(--orange-btn);
       color: #ffffff;
       font-weight: 600;
     }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .btn-primary:hover { background: var(--orange-btn-hover); border-color: var(--orange-btn-hover); color: #ffffff; }
     .btn-menu { display: none; }
 
     /* Language Segmented Bar */
@@ -387,11 +427,12 @@
       padding: 24px 20px 80px;
     }
 
-    /* Flat ChatGPT Intro Prompt Header (NO GRADIENTS) */
+    /* Flat GitHub-Dark Intro Frame with Bright Orange & Light Sky Framing */
     .intro-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--sky-border);
+      border-left: 4px solid var(--orange);
+      border-radius: 14px;
       padding: 22px 24px;
       margin-bottom: 24px;
     }
@@ -408,18 +449,28 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text-soft);
     }
-    .badge.accent {
-      background: var(--accent-soft);
-      border-color: transparent;
-      color: var(--accent);
+    .badge.accent, .badge.orange {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+    .badge.sky {
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: var(--sky);
+    }
+    .badge.pink {
+      background: var(--pink-soft);
+      border-color: var(--pink-border);
+      color: var(--pink);
     }
 
     .intro-card h1 {
@@ -465,7 +516,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--accent);
+      color: var(--sky);
       margin-bottom: 4px;
     }
 
@@ -493,9 +544,9 @@
     }
     .btn-studied:hover { border-color: var(--border-strong); color: var(--text); }
     .btn-studied.done {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: var(--sky);
     }
 
     /* Subheadings & Prose */
@@ -511,7 +562,7 @@
       align-items: center;
       gap: 8px;
     }
-    .note-block h3 .ic { color: var(--accent); }
+    .note-block h3 .ic { color: var(--orange); }
 
     .note-block p {
       margin: 0 0 10px;
@@ -530,28 +581,59 @@
     }
     .note-list li strong { color: var(--text); }
 
-    /* Structured Callout Boxes */
+    /* Semantic Highlighter Marks & Framed Callout Boxes */
+    mark.hl-orange, mark.hl-pink, mark.hl-sky {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+    mark.hl-orange {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border: 1px solid var(--orange-border);
+    }
+    mark.hl-pink {
+      background: var(--pink-soft);
+      color: var(--pink);
+      border: 1px solid var(--pink-border);
+    }
+    mark.hl-sky {
+      background: var(--sky-soft);
+      color: var(--sky);
+      border: 1px solid var(--sky-border);
+    }
+
+    /* Structured Framed Callout Boxes */
     .callout {
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      background: var(--surface);
+      border: 1px solid var(--orange-border);
+      border-left: 4px solid var(--orange);
+      background: var(--orange-soft);
       border-radius: 10px;
-      padding: 13px 15px;
+      padding: 14px 16px;
       margin: 14px 0;
       font-size: 14px;
-      color: var(--text-soft);
+      color: var(--text);
     }
     .callout strong.callout-title {
       display: flex;
       align-items: center;
       gap: 7px;
-      color: var(--text);
-      margin-bottom: 5px;
+      color: var(--orange);
+      margin-bottom: 6px;
       font-size: 14px;
     }
-    .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
-    .callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
-    .callout.info { border-left-color: var(--info); background: var(--info-soft); }
+    .callout.warn, .callout.danger {
+      border-color: var(--pink-border);
+      border-left: 4px solid var(--pink);
+      background: var(--pink-soft);
+    }
+    .callout.warn strong.callout-title, .callout.danger strong.callout-title { color: var(--pink); }
+    .callout.info {
+      border-color: var(--sky-border);
+      border-left: 4px solid var(--sky);
+      background: var(--sky-soft);
+    }
+    .callout.info strong.callout-title { color: var(--sky); }
 
     /* Grids & Cards */
     .mini-grid {
@@ -577,7 +659,13 @@
       align-items: center;
       gap: 7px;
     }
-    .mini-box h4 .ic { color: var(--accent); }
+    .mini-box h4 .ic { color: var(--sky); }
+    .mini-box.frame-pink { border-color: var(--pink-border); background: var(--pink-soft); }
+    .mini-box.frame-pink h4, .mini-box.frame-pink h4 .ic { color: var(--pink); }
+    .mini-box.frame-sky { border-color: var(--sky-border); background: var(--sky-soft); }
+    .mini-box.frame-sky h4, .mini-box.frame-sky h4 .ic { color: var(--sky); }
+    .mini-box.frame-orange { border-color: var(--orange-border); background: var(--orange-soft); }
+    .mini-box.frame-orange h4, .mini-box.frame-orange h4 .ic { color: var(--orange); }
     .mini-box p, .mini-box li { font-size: 13.5px; color: var(--text-soft); margin-bottom: 6px; }
 
     /* ChatGPT-Style Code Blocks with Header + Copy */
@@ -629,7 +717,7 @@
       border-radius: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--sky);
       word-break: break-word;
     }
 
@@ -720,7 +808,7 @@
       color: var(--text);
       margin-bottom: 10px;
     }
-    .ref-panel-head .ic { color: var(--accent); }
+    .ref-panel-head .ic { color: var(--sky); }
     .ref-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -737,7 +825,7 @@
       transition: border-color 0.14s ease, background 0.14s ease;
     }
     .ref-link-card:hover {
-      border-color: var(--accent);
+      border-color: var(--sky);
       background: var(--surface-hover);
       text-decoration: none;
     }
@@ -748,9 +836,9 @@
       gap: 6px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--sky);
     }
-    .ref-link-title .ic { color: var(--accent); }
+    .ref-link-title .ic { color: var(--sky); }
     .ref-link-desc {
       font-size: 12px;
       line-height: 1.45;
@@ -807,8 +895,8 @@
     }
     .cat-btn:hover { border-color: var(--border-strong); color: var(--text); }
     .cat-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--orange-btn);
+      border-color: var(--orange-btn);
       color: #ffffff;
     }
 
@@ -851,8 +939,9 @@
       margin-bottom: 8px;
       padding: 2px 9px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: var(--sky);
       font-size: 11px;
       font-weight: 600;
     }
@@ -868,10 +957,13 @@
       margin-top: 8px;
       padding: 9px 12px;
       border-radius: 8px;
-      background: var(--warn-soft);
-      border-left: 3px solid var(--warn);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      border-left: 3px solid var(--pink);
+      color: var(--text);
       font-size: 13px;
     }
+    .qa-trap strong { color: var(--pink); }
 
     /* Section Nav Footer */
     .note-nav-footer {
@@ -1147,59 +1239,59 @@
               <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
                 <defs>
                   <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-line)" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--sky)" />
                   </marker>
                   <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--orange)" />
                   </marker>
                 </defs>
 
                 <!-- Web Browser / PWA -->
-                <rect x="14" y="54" width="160" height="86" rx="10" fill="var(--diagram-node)" stroke="var(--border-strong)" />
+                <rect x="14" y="54" width="160" height="86" rx="10" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="94" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Browser / Mobile PWA</text>
                 <text x="94" y="97" text-anchor="middle" font-size="10.5" fill="var(--muted)">Next.js 16 + React 19</text>
                 <text x="94" y="113" text-anchor="middle" font-size="10.5" fill="var(--muted)">EN · HI · BN | sw.js</text>
-                <text x="94" y="129" text-anchor="middle" font-size="10" fill="var(--accent)">care-sense-web (Render)</text>
+                <text x="94" y="129" text-anchor="middle" font-size="10" fill="var(--sky)">care-sense-web (Render)</text>
 
                 <!-- Arrow Web -> Proxy/API -->
-                <line x1="174" y1="97" x2="226" y2="97" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#arr)" />
-                <text x="200" y="88" text-anchor="middle" font-size="9.5" fill="var(--muted)">/api/*</text>
+                <line x1="174" y1="97" x2="226" y2="97" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#arr)" />
+                <text x="200" y="88" text-anchor="middle" font-size="9.5" fill="var(--sky)">/api/*</text>
 
                 <!-- FastAPI Core -->
-                <rect x="228" y="34" width="192" height="126" rx="10" fill="var(--diagram-node)" stroke="var(--accent)" stroke-width="1.5" />
+                <rect x="228" y="34" width="192" height="126" rx="10" fill="var(--diagram-node)" stroke="var(--orange)" stroke-width="1.6" />
                 <text x="324" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">FastAPI Modular Monolith</text>
                 <text x="324" y="76" text-anchor="middle" font-size="10.5" fill="var(--muted)">services/api (12 Modules)</text>
                 <text x="324" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">RBAC · Audit · FHIR R4 · Rules</text>
                 <text x="324" y="112" text-anchor="middle" font-size="10.5" fill="var(--muted)">Upload Guard (10MB / 25MP)</text>
                 <text x="324" y="130" text-anchor="middle" font-size="10.5" fill="var(--muted)">90s Timeout + 2 Retries</text>
-                <text x="324" y="148" text-anchor="middle" font-size="10" fill="var(--accent)">care-sense-api (Render 512MB)</text>
+                <text x="324" y="148" text-anchor="middle" font-size="10" fill="var(--orange)">care-sense-api (Render 512MB)</text>
 
                 <!-- DB & Storage below API -->
-                <line x1="274" y1="160" x2="274" y2="196" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#arr)" />
+                <line x1="274" y1="160" x2="274" y2="196" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#arr)" />
                 <rect x="194" y="198" width="164" height="52" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
                 <text x="276" y="220" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">PostgreSQL 16 / SQLite</text>
-                <text x="276" y="237" text-anchor="middle" font-size="10" fill="var(--muted)">GIST Locks · NUMERIC(12,2)</text>
+                <text x="276" y="237" text-anchor="middle" font-size="10" fill="var(--sky)">GIST Locks · NUMERIC(12,2)</text>
 
-                <line x1="376" y1="160" x2="376" y2="196" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#arr)" />
+                <line x1="376" y1="160" x2="376" y2="196" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#arr)" />
                 <rect x="372" y="198" width="150" height="52" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
                 <text x="447" y="220" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Celery + Redis</text>
                 <text x="447" y="237" text-anchor="middle" font-size="10" fill="var(--muted)">AutomationJobLog Tasks</text>
 
                 <!-- Arrow API -> Modal ML -->
-                <line x1="420" y1="74" x2="508" y2="74" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrA)" />
-                <text x="464" y="64" text-anchor="middle" font-size="9.5" fill="var(--accent)">Modal-Key/Secret</text>
+                <line x1="420" y1="74" x2="508" y2="74" stroke="var(--orange)" stroke-width="1.8" marker-end="url(#arrA)" />
+                <text x="464" y="64" text-anchor="middle" font-size="9.5" fill="var(--orange)">Modal-Key/Secret</text>
 
                 <!-- Modal Serverless Container -->
-                <rect x="510" y="20" width="292" height="106" rx="10" fill="var(--diagram-node)" stroke="var(--accent)" stroke-width="1.5" />
+                <rect x="510" y="20" width="292" height="106" rx="10" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.6" />
                 <text x="656" y="43" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Modal Serverless ML (2GB RAM · 1 CPU)</text>
                 <text x="656" y="61" text-anchor="middle" font-size="10.5" fill="var(--muted)">services/ml/modal_app.py · Scale-to-Zero (120s)</text>
                 <text x="656" y="79" text-anchor="middle" font-size="10.5" fill="var(--muted)">EfficientNet-B3 (4-TTA) + 2D U-Net (0.35)</text>
-                <text x="656" y="97" text-anchor="middle" font-size="10.5" fill="var(--muted)">RAM-only BytesIO · Zero Disk / Zero PHI Logs</text>
-                <text x="656" y="114" text-anchor="middle" font-size="10" fill="var(--accent)">Vol: caresense-ml-artifacts (SHA-256)</text>
+                <text x="656" y="97" text-anchor="middle" font-size="10.5" fill="var(--pink)">RAM-only BytesIO · Zero Disk / Zero PHI Logs</text>
+                <text x="656" y="114" text-anchor="middle" font-size="10" fill="var(--sky)">Vol: caresense-ml-artifacts (SHA-256)</text>
 
                 <!-- Arrow API -> Gemini -->
-                <line x1="420" y1="138" x2="508" y2="162" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#arr)" />
-                <rect x="510" y="142" width="292" height="58" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
+                <line x1="420" y1="138" x2="508" y2="162" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#arr)" />
+                <rect x="510" y="142" width="292" height="58" rx="9" fill="var(--diagram-node-alt)" stroke="var(--pink)" stroke-width="1.2" />
                 <text x="656" y="166" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Gemini Multimodal REST (gemini-3.5-flash-lite)</text>
                 <text x="656" y="184" text-anchor="middle" font-size="10" fill="var(--muted)">Structured Clinician Eval · Fallback: trained_model_only</text>
               </svg>
@@ -1213,53 +1305,53 @@
               <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
                 <defs>
                   <marker id="marr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-line)" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--sky)" />
                   </marker>
                   <marker id="marrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--orange)" />
                   </marker>
                 </defs>
 
                 <!-- Step 1 -->
-                <rect x="12" y="54" width="136" height="90" rx="9" fill="var(--diagram-node)" stroke="var(--border-strong)" />
+                <rect x="12" y="54" width="136" height="90" rx="9" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="80" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1. Doctor Upload</text>
                 <text x="80" y="94" text-anchor="middle" font-size="10" fill="var(--muted)">PNG / JPEG &le; 10MB</text>
                 <text x="80" y="110" text-anchor="middle" font-size="10" fill="var(--muted)">&le; 25 MP · Magic Bytes</text>
-                <text x="80" y="126" text-anchor="middle" font-size="10" fill="var(--muted)">SHA-256 Checksum</text>
+                <text x="80" y="126" text-anchor="middle" font-size="10" fill="var(--sky)">SHA-256 Checksum</text>
 
-                <line x1="148" y1="99" x2="176" y2="99" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#marr)" />
+                <line x1="148" y1="99" x2="176" y2="99" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#marr)" />
 
                 <!-- Step 2 Parallel ML -->
-                <rect x="178" y="18" width="212" height="72" rx="9" fill="var(--diagram-node)" stroke="var(--accent)" />
+                <rect x="178" y="18" width="212" height="72" rx="9" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="284" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">2A. EfficientNet-B3 (4-TTA)</text>
                 <text x="284" y="56" text-anchor="middle" font-size="10" fill="var(--muted)">224 &amp; 256 CenterCrop + H-Flip</text>
-                <text x="284" y="72" text-anchor="middle" font-size="10" fill="var(--accent)">4 Classes · 94.27% Test Acc</text>
+                <text x="284" y="72" text-anchor="middle" font-size="10" fill="var(--orange)">4 Classes · 94.27% Test Acc</text>
 
-                <rect x="178" y="110" width="212" height="72" rx="9" fill="var(--diagram-node)" stroke="var(--accent)" />
+                <rect x="178" y="110" width="212" height="72" rx="9" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="284" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">2B. 2D U-Net (base=24)</text>
                 <text x="284" y="148" text-anchor="middle" font-size="10" fill="var(--muted)">1–99% Clip · 192×192 · th=0.35</text>
-                <text x="284" y="164" text-anchor="middle" font-size="10" fill="var(--accent)">Mask · Volume cm³ · Red Overlay</text>
+                <text x="284" y="164" text-anchor="middle" font-size="10" fill="var(--orange)">Mask · Volume cm³ · Red Overlay</text>
 
-                <line x1="390" y1="54" x2="424" y2="92" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#marr)" />
-                <line x1="390" y1="146" x2="424" y2="106" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#marr)" />
+                <line x1="390" y1="54" x2="424" y2="92" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#marr)" />
+                <line x1="390" y1="146" x2="424" y2="106" stroke="var(--sky)" stroke-width="1.5" marker-end="url(#marr)" />
 
                 <!-- Step 3 Conflict & Gemini -->
-                <rect x="426" y="44" width="174" height="110" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
+                <rect x="426" y="44" width="174" height="110" rx="9" fill="var(--diagram-node-alt)" stroke="var(--pink)" stroke-width="1.5" />
                 <text x="513" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">3. Conflict + Gemini</text>
-                <text x="513" y="86" text-anchor="middle" font-size="10" fill="var(--warn)">mask+ &amp; no_tumor &rarr;</text>
-                <text x="513" y="102" text-anchor="middle" font-size="10" fill="var(--warn)">UNDETERMINED Flag</text>
+                <text x="513" y="86" text-anchor="middle" font-size="10" fill="var(--pink)">mask+ &amp; no_tumor &rarr;</text>
+                <text x="513" y="102" text-anchor="middle" font-size="10" fill="var(--pink)">UNDETERMINED Flag</text>
                 <text x="513" y="122" text-anchor="middle" font-size="10" fill="var(--muted)">Grounded Clinical Notes</text>
-                <text x="513" y="138" text-anchor="middle" font-size="10" fill="var(--muted)">Status: awaiting_review</text>
+                <text x="513" y="138" text-anchor="middle" font-size="10" fill="var(--sky)">Status: awaiting_review</text>
 
-                <line x1="600" y1="99" x2="628" y2="99" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#marrA)" />
+                <line x1="600" y1="99" x2="628" y2="99" stroke="var(--orange)" stroke-width="1.8" marker-end="url(#marrA)" />
 
                 <!-- Step 4 Doctor Gate -->
-                <rect x="630" y="44" width="176" height="110" rx="9" fill="var(--diagram-node)" stroke="var(--accent)" stroke-width="1.6" />
-                <text x="718" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">4. Clinician Release Gate</text>
+                <rect x="630" y="44" width="176" height="110" rx="9" fill="var(--diagram-node)" stroke="var(--orange)" stroke-width="1.7" />
+                <text x="718" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--orange)">4. Clinician Release Gate</text>
                 <text x="718" y="88" text-anchor="middle" font-size="10" fill="var(--muted)">Doctor: Approved / Disagreed</text>
-                <text x="718" y="106" text-anchor="middle" font-size="10" fill="var(--muted)">released_to_patient = true</text>
-                <text x="718" y="126" text-anchor="middle" font-size="10" fill="var(--accent)">Only NOW visible in Patient</text>
-                <text x="718" y="142" text-anchor="middle" font-size="10" fill="var(--accent)">Portal + Audit Log Entry</text>
+                <text x="718" y="106" text-anchor="middle" font-size="10" fill="var(--pink)">released_to_patient = true</text>
+                <text x="718" y="126" text-anchor="middle" font-size="10" fill="var(--sky)">Only NOW visible in Patient</text>
+                <text x="718" y="142" text-anchor="middle" font-size="10" fill="var(--sky)">Portal + Audit Log Entry</text>
               </svg>
             </div>
           </div>`,
@@ -1275,41 +1367,41 @@
                   </marker>
                 </defs>
                 <!-- Discharge -->
-                <rect x="12" y="24" width="160" height="68" rx="9" fill="var(--diagram-node)" stroke="var(--border-strong)" />
+                <rect x="12" y="24" width="160" height="68" rx="9" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="92" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Patient Discharged</text>
                 <text x="92" y="66" text-anchor="middle" font-size="10" fill="var(--muted)">Auto RecoveryProgramme</text>
-                <text x="92" y="82" text-anchor="middle" font-size="10" fill="var(--muted)">+ Versioned Care Plan</text>
+                <text x="92" y="82" text-anchor="middle" font-size="10" fill="var(--sky)">+ Versioned Care Plan</text>
 
                 <line x1="172" y1="58" x2="210" y2="58" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#rarr)" />
 
                 <!-- Check-in -->
-                <rect x="212" y="18" width="188" height="80" rx="9" fill="var(--diagram-node)" stroke="var(--border-strong)" />
+                <rect x="212" y="18" width="188" height="80" rx="9" fill="var(--diagram-node)" stroke="var(--sky)" stroke-width="1.4" />
                 <text x="306" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Daily Patient Check-In</text>
                 <text x="306" y="59" text-anchor="middle" font-size="10" fill="var(--muted)">Pain 0–10 · Temp · SpO2 · Wound</text>
                 <text x="306" y="75" text-anchor="middle" font-size="10" fill="var(--muted)">measured_at + submitted_at</text>
-                <text x="306" y="91" text-anchor="middle" font-size="9.5" fill="var(--accent)">Missing Data ≠ Normal Health</text>
+                <text x="306" y="91" text-anchor="middle" font-size="9.5" fill="var(--pink)">Missing Data ≠ Normal Health</text>
 
                 <line x1="400" y1="58" x2="438" y2="58" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#rarr)" />
 
                 <!-- Deterministic Rules -->
-                <rect x="440" y="18" width="186" height="80" rx="9" fill="var(--diagram-node)" stroke="var(--accent)" />
-                <text x="533" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Deterministic Rules Engine</text>
+                <rect x="440" y="18" width="186" height="80" rx="9" fill="var(--diagram-node)" stroke="var(--orange)" stroke-width="1.6" />
+                <text x="533" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--orange)">Deterministic Rules Engine</text>
                 <text x="533" y="59" text-anchor="middle" font-size="10" fill="var(--muted)">Pain &ge; 7 | Temp &gt; 38.0°C</text>
                 <text x="533" y="75" text-anchor="middle" font-size="10" fill="var(--muted)">SpO2 &lt; 94% | Med Missed</text>
-                <text x="533" y="91" text-anchor="middle" font-size="9.5" fill="var(--accent)">clinician_approved_by</text>
+                <text x="533" y="91" text-anchor="middle" font-size="9.5" fill="var(--sky)">clinician_approved_by</text>
 
                 <line x1="626" y1="58" x2="660" y2="58" stroke="var(--diagram-line)" stroke-width="1.5" marker-end="url(#rarr)" />
 
                 <!-- Triage -->
                 <rect x="662" y="24" width="144" height="68" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
                 <text x="734" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Doctor Triage</text>
-                <text x="734" y="64" text-anchor="middle" font-size="10" fill="var(--muted)">open &rarr; acknowledged</text>
+                <text x="734" y="64" text-anchor="middle" font-size="10" fill="var(--orange)">open &rarr; acknowledged</text>
                 <text x="734" y="80" text-anchor="middle" font-size="10" fill="var(--muted)">&rarr; escalated / resolved</text>
 
                 <!-- Voice Assistant Bar at Bottom -->
-                <rect x="12" y="124" width="794" height="66" rx="9" fill="var(--diagram-node-alt)" stroke="var(--border-strong)" />
-                <text x="30" y="147" font-size="11" font-weight="700" fill="var(--text)">Multilingual Assistant (EN / HI / BN): Web Speech + Editable Transcript + Text Fallback</text>
-                <text x="30" y="167" font-size="10.5" fill="var(--danger)">1. Emergency Keywords (chest pain / stroke / breathing) &rarr; Immediate Static 112 / 108 Bypass (Non-AI)</text>
+                <rect x="12" y="124" width="794" height="66" rx="9" fill="var(--diagram-node-alt)" stroke="var(--pink)" stroke-width="1.3" />
+                <text x="30" y="147" font-size="11" font-weight="700" fill="var(--sky)">Multilingual Assistant (EN / HI / BN): Web Speech + Editable Transcript + Text Fallback</text>
+                <text x="30" y="167" font-size="10.5" fill="var(--pink)">1. Emergency Keywords (chest pain / stroke / breathing) &rarr; Immediate Static 112 / 108 Bypass (Non-AI)</text>
                 <text x="30" y="182" font-size="10.5" fill="var(--muted)">2. Dosage/Rx changes deterministically refused &nbsp;|&nbsp; 3. Draft check-in requires explicit Confirm before DB write</text>
               </svg>
             </div>
@@ -1403,7 +1495,7 @@
                 </div>
                 <div class="callout warn">
                   <strong class="callout-title">${ic("alert", 16)} Mandatory Safety &amp; Scope Framing (Always State This First)</strong>
-                  CARE-SENSE AI is strictly a <strong>research &amp; clinical decision-support demonstration platform</strong>—it is <em>not</em> a certified medical device and never replaces licensed clinicians. Every AI finding requires qualified human review (<code>released_to_patient</code> gate), and Open Workspace Mode is enabled in demo environments for rapid evaluation while backend RBAC isolation remains active.
+                  CARE-SENSE AI is strictly a <mark class="hl-orange">research &amp; clinical decision-support platform</mark>—it is <em>not</em> a certified medical device and never replaces licensed clinicians. Every AI finding requires qualified human review (<mark class="hl-pink">released_to_patient gate</mark>), and Open Workspace Mode is enabled in demo environments for rapid evaluation while backend RBAC isolation remains active.
                 </div>
                 <details class="deep-dive">
                   <summary><span>Doubt Buster: What does CARE-SENSE AI intentionally NOT claim to do?</span>${ic("chevD", 15)}</summary>
@@ -1434,7 +1526,7 @@
                       <thead><tr><th>Market Pain Point</th><th>Why Existing Tools Fail</th><th>Exact CARE-SENSE AI Solution</th></tr></thead>
                       <tbody>
                         <tr><td data-label="Problem"><strong>Post-Discharge Blind Spot</strong></td><td data-label="Failure">Hospitals lose visibility once the patient goes home; fever, wound infection, or hypoxia escalates too late.</td><td data-label="Solution">Surgery/discharge enrolls the patient into a <code>RecoveryProgramme</code> with daily check-ins &amp; automatic threshold alerts.</td></tr>
-                        <tr><td data-label="Problem"><strong>Silent Missing-Data Bug</strong></td><td data-label="Failure">Dashboards assume “no check-in today = patient is fine” or pre-fill default pain=0 sliders.</td><td data-label="Solution"><strong>Missing Data ≠ Normal Health:</strong> explicit 0–10 buttons (never pre-defaulted) + automation job alerts for missed check-ins.</td></tr>
+                        <tr><td data-label="Problem"><strong>Silent Missing-Data Bug</strong></td><td data-label="Failure">Dashboards assume “no check-in today = patient is fine” or pre-fill default pain=0 sliders.</td><td data-label="Solution"><mark class="hl-pink">Missing Data ≠ Normal Health</mark>: explicit 0–10 buttons (never pre-defaulted) + automation job alerts for missed check-ins.</td></tr>
                         <tr><td data-label="Problem"><strong>Ungated AI Hallucinations</strong></td><td data-label="Failure">Raw softmax scores or LLM guesses shown straight to anxious patients without radiologist review.</td><td data-label="Solution"><code>awaiting_review</code> state + mandatory Doctor review (<code>approved</code> / <code>disagreed</code>) + <code>released_to_patient</code> gate.</td></tr>
                         <tr><td data-label="Problem"><strong>Concurrent Booking Races</strong></td><td data-label="Failure">UI-only checks let two receptionists assign the same doctor slot or hospital bed simultaneously.</td><td data-label="Solution">PostgreSQL <code>GIST</code> exclusion constraint + partial unique bed index returning deterministic ${extLink("HTTP 409 Conflict", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409")}.</td></tr>
                         <tr><td data-label="Problem"><strong>Language &amp; Elderly Friction</strong></td><td data-label="Failure">English-only clinical jargon and fragile voice-only assistants confuse recovering elderly patients.</td><td data-label="Solution">Native <code>EN / HI / BN</code> UI &amp; care tasks, Web Speech + editable transcript before save, plus one-tap mobile PWA.</td></tr>
@@ -1550,13 +1642,13 @@
                         <td data-label="Model"><strong>EfficientNet-B3 Classifier</strong><br /><code>tumor_classifier.pt</code></td>
                         <td data-label="Arch"><strong>10,702,380</strong> params<br />4 classes: <code>glioma</code>, <code>meningioma</code>, <code>no_tumor</code>, <code>pituitary</code></td>
                         <td data-label="Prep">Grayscale &rarr; 3-ch RGB; <strong>4-view TTA</strong>:<br />1. Resize(224)<br />2. Resize(224)+HFlip<br />3. Resize(256)+CenterCrop(224)<br />4. Resize(256)+CenterCrop(224)+HFlip<br />Normalize mean <code>[0.485]</code> std <code>[0.229]</code></td>
-                        <td data-label="Metrics"><strong>94.27% test accuracy</strong> on 489-image patient-wise split; softmax probabilities averaged over all 4 views.</td>
+                        <td data-label="Metrics"><mark class="hl-orange">94.27% test accuracy</mark> on 489-image patient-wise split; softmax probabilities averaged over all 4 views.</td>
                       </tr>
                       <tr>
                         <td data-label="Model"><strong>2D U-Net Segmentation</strong><br /><code>tumor_segmentation_unet.pt</code></td>
                         <td data-label="Arch"><strong>4,367,641</strong> params<br />Encoder/Decoder <code>base=24</code> (DoubleConv + BatchNorm + MaxPool + ConvTranspose2d)</td>
                         <td data-label="Prep">1-ch grayscale, 1st–99th percentile intensity clipping on non-zero foreground pixels, bilinear resize <code>192×192</code>, sigmoid threshold <code>0.35</code> (<code>threshold.json</code>)</td>
-                        <td data-label="Metrics"><strong>0.488 mean / 0.546 median 3D Dice</strong> on 100 cases; binary mask, area (px), volume <code>area_px×5/1000 cm³</code> &amp; red PNG overlay.</td>
+                        <td data-label="Metrics"><mark class="hl-orange">0.488 mean / 0.546 median 3D Dice</mark> on 100 cases; binary mask, area (px), volume <code>area_px×5/1000 cm³</code> &amp; red PNG overlay.</td>
                       </tr>
                       <tr>
                         <td data-label="Model"><strong>Gemini Clinical Evaluator</strong></td>
@@ -1569,7 +1661,7 @@
                 </div>
                 <div class="callout warn">
                   <strong class="callout-title">${ic("alert", 16)} Crucial Plain-T1 Model Conflict Rule (Frequently Asked by Jury!)</strong>
-                  Why can U-Net and EfficientNet disagree? On non-contrast plain-T1 MRI slices, a subtle mass may activate U-Net (<code>mask_positive = true</code>) while the 2D classifier lacks contrast enhancement cues and outputs <code>no_tumor</code>. Instead of hiding this or picking one blindly, <code>BrainTumorPyTorchAdapter</code> flags <code>conflict_detected = true</code> and changes the prediction label to <strong>“UNDETERMINED (mask positive, type uncertain)”</strong>—alerting the clinician to inspect T1c (contrast-enhanced) slices.
+                  Why can U-Net and EfficientNet disagree? On non-contrast plain-T1 MRI slices, a subtle mass may activate U-Net (<code>mask_positive = true</code>) while the 2D classifier lacks contrast enhancement cues and outputs <code>no_tumor</code>. Instead of hiding this or picking one blindly, <code>BrainTumorPyTorchAdapter</code> flags <mark class="hl-pink">conflict_detected = true</mark> and changes the prediction label to <mark class="hl-pink">UNDETERMINED (mask positive, type uncertain)</mark>—alerting the clinician to inspect T1c (contrast-enhanced) slices.
                 </div>
                 <details class="deep-dive">
                   <summary><span>Doubt Buster: Why TTA, 1–99% Clipping, SHA-256 Verification, and Why Mean Dice is 0.488?</span>${ic("chevD", 15)}</summary>
@@ -1598,7 +1690,7 @@
               html: `
                 <div class="note-block">
                   <h3>${ic("shield", 16)} Why Deterministic Rules Instead of Synthetic Recovery ML?</h3>
-                  <p>In real hospitals, inventing a “96% complication risk predictor” trained on fake synthetic spreadsheets is dangerous and fails scientific review. Because no real de-identified post-operative longitudinal outcomes dataset was present in this workspace, our ML Recovery Prediction module honestly reports <code>blocked_missing_dataset</code>, while active clinical triage runs on a <strong>Clinician-Configured Deterministic Rules Engine</strong>.</p>
+                      <p>In real hospitals, inventing a “96% complication risk predictor” trained on fake synthetic spreadsheets is dangerous and fails scientific review. Because no real de-identified post-operative longitudinal outcomes dataset was present in this workspace, our ML Recovery Prediction module honestly reports <mark class="hl-pink">blocked_missing_dataset</mark>, while active clinical triage runs on a <mark class="hl-sky">Clinician-Configured Deterministic Rules Engine</mark>.</p>
                 </div>
                 <div class="mini-grid">
                   <div class="mini-box">
@@ -1632,19 +1724,19 @@
               html: `
                 ${DIAGRAMS.hybridArch}
                 <div class="mini-grid">
-                  <div class="mini-box">
+                  <div class="mini-box frame-pink">
                     <h4>${ic("alert", 15)} Root Cause of Earlier Render ML Failure</h4>
                     <ul class="note-list">
                       <li><strong>1. Missing PyTorch Dependency:</strong> Commit <code>df9a148</code> moved <code>torch</code> &amp; <code>torchvision</code> to an optional extra (<code>services/ml[pytorch]</code>) to stay under Vercel’s 500 MB limit, so Render’s standard <code>pip install .</code> lacked PyTorch.</li>
                       <li><strong>2. Missing Weight Artifacts:</strong> Binary <code>.pt</code> weights are gitignored—Render containers booted without <code>tumor_classifier.pt</code> or <code>tumor_segmentation_unet.pt</code>.</li>
-                      <li><strong>3. 512 MB RAM OOM Crash:</strong> Render’s free tier caps memory at <strong>512 MB</strong>, which cannot hold PyTorch runtime + EfficientNet-B3 + U-Net + TTA intermediate tensors simultaneously.</li>
+                      <li><strong>3. <mark class="hl-pink">512 MB RAM OOM Crash</mark>:</strong> Render’s free tier caps memory at <strong>512 MB</strong>, which cannot hold PyTorch runtime + EfficientNet-B3 + U-Net + TTA intermediate tensors simultaneously.</li>
                     </ul>
                   </div>
-                  <div class="mini-box">
+                  <div class="mini-box frame-sky">
                     <h4>${ic("cloud", 15)} Production Modal + Render Split Fix</h4>
                     <ul class="note-list">
-                      <li><strong>Modal Container (<code>services/ml/modal_app.py</code>):</strong> Allocated <strong>2 GB RAM + 1 CPU</strong> using lean CPU-only PyTorch wheels (~700 MB image vs ~3.5 GB CUDA).</li>
-                      <li><strong>Scale-to-Zero Economics:</strong> <code>min_containers=0</code>, <code>scaledown_window=120s</code>—idle cost is <strong>$0</strong>, comfortably fitting inside Modal Starter’s $30/month free credits (~8.5x cheaper than idle T4 GPU for ~1s 2D slice inference).</li>
+                      <li><strong>Modal Container (<code>services/ml/modal_app.py</code>):</strong> Allocated <mark class="hl-sky">2 GB RAM + 1 CPU</mark> using lean CPU-only PyTorch wheels (~700 MB image vs ~3.5 GB CUDA).</li>
+                      <li><strong>Scale-to-Zero Economics:</strong> <code>min_containers=0</code>, <code>scaledown_window=120s</code>—idle cost is <mark class="hl-orange">$0 idle cost</mark>, fitting inside Modal Starter’s $30/month free credits (~8.5x cheaper than idle T4 GPU for ~1s 2D slice inference).</li>
                       <li><strong>Edge Auth &amp; Retries:</strong> <code>@modal.asgi_app(requires_proxy_auth=True)</code> drops unauthorized hits before container boot; Render API uses <code>ML_REQUEST_TIMEOUT_SECONDS=90</code> and <code>ML_COLD_START_RETRIES=2</code>.</li>
                     </ul>
                   </div>
@@ -1724,12 +1816,12 @@ services\\ml\\.venv\\Scripts\\modal.exe workspace proxy-tokens create`)}
               icon: "lock",
               html: `
                 <div class="mini-grid">
-                  <div class="mini-box">
+                  <div class="mini-box frame-sky">
                     <h4>${ic("database", 15)} Database-Level Concurrency Locks</h4>
                     <p>Checking “is this slot free?” inside Python fails under simultaneous requests (TOCTOU race condition). We enforce invariants directly in PostgreSQL:</p>
                     <ul class="note-list">
                       <li><strong>Appointments:</strong> <code>GIST</code> exclusion constraint over <code>tstzrange(scheduled_start, scheduled_end)</code> per doctor.</li>
-                      <li><strong>Ward Beds:</strong> Partial unique index <code>ON bed_assignments (bed_id) WHERE released_at IS NULL</code>—returning <code>HTTP 409</code> on clash.</li>
+                      <li><strong>Ward Beds:</strong> Partial unique index <code>ON bed_assignments (bed_id) WHERE released_at IS NULL</code>—returning <mark class="hl-orange">HTTP 409 Conflict</mark> on clash.</li>
                     </ul>
                   </div>
                   <div class="mini-box">
@@ -2107,19 +2199,19 @@ if (url.pathname.startsWith("/api/")) return;`)}
               html: `
                 ${DIAGRAMS.hybridArch}
                 <div class="mini-grid">
-                  <div class="mini-box">
+                  <div class="mini-box frame-pink">
                     <h4>${ic("alert", 15)} Render Par ML Fail Hone Ke 3 Asli Kaaran</h4>
                     <ul class="note-list">
                       <li>Commit <code>df9a148</code> me Vercel 500 MB limit bachane ke liye <code>torch</code> optional extra me gaya, to Render ki <code>pip install .</code> ne PyTorch skip kar diya.</li>
                       <li><code>.pt</code> weight files GitHub par push nahi thin (gitignored).</li>
-                      <li>Render Free Tier me sirf <strong>512 MB RAM</strong> hoti hai, jo EfficientNet-B3 + U-Net load karte hi OOM crash ho jaati hai.</li>
+                      <li>Render Free Tier me sirf <mark class="hl-pink">512 MB RAM OOM Crash</mark> hoti hai, jo EfficientNet-B3 + U-Net load karte hi crash ho jaati hai.</li>
                     </ul>
                   </div>
-                  <div class="mini-box">
+                  <div class="mini-box frame-sky">
                     <h4>${ic("cloud", 15)} Modal Serverless Production Fix</h4>
                     <ul class="note-list">
-                      <li><strong>2 GB RAM + 1 CPU:</strong> CPU-only PyTorch wheels (~700 MB image vs ~3.5 GB CUDA) aur ~1s per slice inference (~8.5x sasta GPU se).</li>
-                      <li><strong>Scale-to-Zero:</strong> <code>min_containers=0</code>, <code>scaledown_window=120s</code>—idle par $0 cost, Modal Starter $30/mo credits me aaram se chalta hai.</li>
+                      <li><mark class="hl-sky">2 GB RAM + 1 CPU</mark>: CPU-only PyTorch wheels (~700 MB image vs ~3.5 GB CUDA) aur ~1s per slice inference (~8.5x sasta GPU se).</li>
+                      <li><strong>Scale-to-Zero:</strong> <code>min_containers=0</code>, <code>scaledown_window=120s</code>—idle par <mark class="hl-orange">$0 idle cost</mark>, Modal Starter $30/mo credits me aaram se chalta hai.</li>
                       <li><strong>Security:</strong> Modal Volume <code>caresense-ml-artifacts</code> + Proxy Auth (<code>Modal-Key</code>/<code>Modal-Secret</code>) + API 90s timeout &amp; 2 retries.</li>
                     </ul>
                   </div>
@@ -2393,8 +2485,8 @@ if (url.pathname.startsWith("/api/")) return;`)}
               html: `
                 ${DIAGRAMS.hybridArch}
                 <div class="mini-grid">
-                  <div class="mini-box"><h4>${ic("alert", 15)} Render ML Failure Causes</h4><ul class="note-list"><li>Commit <code>df9a148</code>-e <code>torch</code> optional extra-te chilo, tai Render install koreni.</li><li><code>.pt</code> weights gitignored chilo.</li><li>Render Free Tier-e matro <strong>512 MB RAM</strong>, ja EfficientNet + U-Net load korlei OOM crash hoy.</li></ul></div>
-                  <div class="mini-box"><h4>${ic("cloud", 15)} Modal Production Setup</h4><ul class="note-list"><li><strong>2 GB RAM + 1 CPU:</strong> CPU PyTorch wheels (~700 MB image), ~1s inference, ~8.5x sosta GPU theke.</li><li><strong>Scale-to-Zero:</strong> <code>scaledown_window=120s</code> ($0 idle cost within $30/mo credits).</li><li><strong>Security:</strong> Modal Volume <code>caresense-ml-artifacts</code> + Proxy Auth (<code>Modal-Key/Secret</code>) + 90s timeout &amp; 2 retries.</li></ul></div>
+                  <div class="mini-box frame-pink"><h4>${ic("alert", 15)} Render ML Failure Causes</h4><ul class="note-list"><li>Commit <code>df9a148</code>-e <code>torch</code> optional extra-te chilo, tai Render install koreni.</li><li><code>.pt</code> weights gitignored chilo.</li><li>Render Free Tier-e matro <mark class="hl-pink">512 MB RAM OOM Crash</mark> hoy EfficientNet + U-Net load korlei.</li></ul></div>
+                  <div class="mini-box frame-sky"><h4>${ic("cloud", 15)} Modal Production Setup</h4><ul class="note-list"><li><mark class="hl-sky">2 GB RAM + 1 CPU</mark>: CPU PyTorch wheels (~700 MB image), ~1s inference, ~8.5x sosta GPU theke.</li><li><strong>Scale-to-Zero:</strong> <code>scaledown_window=120s</code> (<mark class="hl-orange">$0 idle cost</mark> within $30/mo credits).</li><li><strong>Security:</strong> Modal Volume <code>caresense-ml-artifacts</code> + Proxy Auth (<code>Modal-Key/Secret</code>) + 90s timeout &amp; 2 retries.</li></ul></div>
                 </div>
                 ${refPanel("Hard Topics Shekhar Links — Modal", [
                   { title: "Modal ASGI Endpoints", desc: "FastAPI wrapper as serverless container.", url: "https://modal.com/docs/guide/webhooks" },
@@ -2509,9 +2601,9 @@ if (url.pathname.startsWith("/api/")) return;`)}
         let html = `
           <section class="intro-card">
             <div class="intro-meta">
-              <span class="badge accent">${ic("sparkles", 12)} ${pack.heroBadges[0]}</span>
-              <span class="badge">${ic("book", 12)} ${pack.heroBadges[1]}</span>
-              <span class="badge">${ic("ext", 12)} ${pack.heroBadges[2]}</span>
+              <span class="badge orange">${ic("sparkles", 12)} ${pack.heroBadges[0]}</span>
+              <span class="badge sky">${ic("book", 12)} ${pack.heroBadges[1]}</span>
+              <span class="badge pink">${ic("ext", 12)} ${pack.heroBadges[2]}</span>
             </div>
             <h1>${pack.heroTitle}</h1>
             <p>${pack.heroDesc}</p>
