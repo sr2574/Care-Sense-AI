@@ -1,0 +1,38 @@
+name: Feature Request
+description: Propose an improvement or new clinical/engineering capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: workspace
+    attributes:
+      label: Target Workspace
+      options:
+        - apps/web (Frontend / PWA)
+        - services/api (FastAPI Backend)
+        - services/ml (Modal / PyTorch ML)
+        - services/worker (Celery Worker)
+        - Cross-Stack / Architecture
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or clinical/operational need
+      description: What gap does this feature address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the expected behavior, UI, API, or safety guardrails.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Clinical & Privacy Alignment
+      options:
+        - label: This feature preserves clinician-in-the-loop sign-off and does not fabricate clinical outputs.
+          required: true
